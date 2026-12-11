@@ -357,6 +357,21 @@ fieldset.roles legend{font:700 22px/1.2 "Plus Jakarta Sans",sans-serif;margin-bo
 .tg{--ease:cubic-bezier(.3,.7,.2,1)}
 @media(max-width:480px){.logo{font-size:0;gap:0}.top nav{gap:10px}}
 
+.fiche-ph{margin:6px 0 0;background:var(--card);border-radius:24px;padding:36px 20px 24px;display:grid;justify-items:center;gap:14px;color:var(--ink)}
+.fiche-ph svg{width:min(52%,200px);height:auto;filter:drop-shadow(0 6px 14px rgba(20,33,61,.08))}
+.fiche-ph figcaption{font-size:17px}
+.note a{color:var(--ink);font-weight:700}
+.shot{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:20px;background:var(--card);margin-bottom:18px}
+.lsteps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lsteps li{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:var(--card);color:var(--soft);font-weight:700}
+.lsteps .dot{width:24px;height:24px;border-radius:50%;border:3px solid var(--line)}
+.lsteps .run{color:var(--ink)}.lsteps .run .dot{border-color:var(--line);border-top-color:var(--y);animation:spin 1s linear infinite}
+.lsteps .ok{color:var(--ink)}.lsteps .ok .dot{border:0;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.lsteps .bad{color:var(--bad)}.lsteps .bad .dot{border-color:var(--bad)}
+.lsteps .bar{grid-column:2;height:6px;border-radius:99px;background:var(--line);overflow:hidden;display:none}.lsteps .run .bar{display:block}.lsteps .bar i{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
+.card.ref{margin-top:22px}
+.refs{display:grid;gap:10px;margin-top:14px}
+.refs .req-c{margin-top:0}
 @media(max-width:420px){.two{grid-template-columns:1fr}.cpv{grid-template-columns:110px minmax(0,1fr)}.appbar .badge{display:none}}
 </style>
 <div id="app">
@@ -442,6 +457,65 @@ const PEOPLE = {
   girard:{prenom:"Paul",nom:"M. Paul Girard",adresse:"5 impasse des Pins",detail:"1er étage",quand:"Jeudi 18h30",x:60,y:40}
 };
 
+
+/* ===== Fiche papier : photo, QR code (jsQR) et lecture de l'écriture (Tesseract.js, dans le navigateur) ===== */
+let SHOT = null, FICHE = null, LAST = null, ocrWorker = null, ocrProg = () => {};
+const LOCAL = location.protocol === "file:";
+const need3p = (src, ok) => ok() ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); });
+const loadImg = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+function findQR(img){
+  for(const max of [1400, 900, 2200]){
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const x = c.getContext("2d", {willReadFrequently:true}); x.drawImage(img, 0, 0, c.width, c.height);
+    const q = window.jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, {inversionAttempts:"attemptBoth"});
+    if(q && q.data) return q.data.trim();
+  }
+  return null;
+}
+async function ocr(img, onProgress){
+  await need3p("vendor/tesseract/tesseract.min.js", () => window.Tesseract);
+  ocrProg = onProgress;
+  if(!ocrWorker){
+    const cdn = "https://cdn.jsdelivr.net/npm/";
+    ocrWorker = await Tesseract.createWorker("fra", 1, LOCAL ? {
+      workerPath: cdn + "tesseract.js@5.1.1/dist/worker.min.js", corePath: cdn + "tesseract.js-core@5.1.1", langPath: cdn + "@tesseract.js-data/fra/4.0.0_best_int",
+      logger: m => m.status === "recognizing text" && ocrProg(m.progress)
+    } : {
+      workerPath: new URL("vendor/tesseract/ocr-worker.js", location.href).href, corePath: new URL("vendor/tesseract/core", location.href).href,
+      langPath: new URL("vendor/tesseract/lang", location.href).href, workerBlobURL: false, cacheMethod: "none",
+      logger: m => m.status === "recognizing text" && ocrProg(m.progress)
+    });
+  }
+  ocrProg = onProgress;
+  const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const x = c.getContext("2d"); x.filter = "grayscale(1) contrast(1.4)"; x.drawImage(img, 0, 0, c.width, c.height);
+  const {data} = await ocrWorker.recognize(c);
+  onProgress(1);
+  return data.text || "";
+}
+/* Les libellés imprimés servent de repères : « NOM : MOREAU » */
+function parseFiche(text){
+  const rules = {prenom:/^PR[ÉEe]N[O0]M/i, nom:/^N[O0]M\b/i, rue:/^ADRESSE/i, comp:/^C[O0]MPL/i, cp:/^C[O0]DE\s*P[O0]STAL/i, ville:/^VILLE/i, etage:/^[ÉE]TAGE/i, tel:/^T[ÉE]L[ÉE]PH/i};
+  const small = new Set(["de","des","du","la","le","les","et","d","l","sur","en","aux","au"]);
+  const title = s => s.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).split(" ").map((w, i) => i && small.has(w.toLowerCase()) ? w.toLowerCase() : w).join(" ");
+  const out = {};
+  for(const raw of text.split(/\n+/)){
+    const line = raw.trim().replace(/[|_]+/g, " ").replace(/\s{2,}/g, " ");
+    for(const [k, re] of Object.entries(rules)){
+      if(out[k] || !re.test(line)) continue;
+      let v = line.replace(re, "").replace(/^[^:;]*?[:;]\s*/, "").replace(/^[A-ZÉ ]*?\s*[:;]\s*/, "").trim();
+      if(k === "cp") v = (v.replace(/[Oo]/g, "0").match(/\d{5}/) || [""])[0];
+      else if(k === "tel"){ const d = v.replace(/[Oo]/g, "0").replace(/\D/g, ""); v = d.length === 10 ? d.replace(/(\d{2})(?=\d)/g, "$1 ") : ""; }
+      else if(k === "etage") v = /^r\.?d\.?c/i.test(v) ? "RDC" : v.replace(/[^\dA-Za-zÀ-ÿ ]/g, "").trim();
+      else v = title(v.replace(/[^\p{L}\d' -]/gu, "").trim());
+      out[k] = v;
+      break;
+    }
+  }
+  return out;
+}
 
 /* ===== Morceaux d'écran ===== */
 const top = (n, t, back) => `<div class="stepline">${back !== null ? `<a class="btn s sm" href="#${back}"><span aria-hidden="true">←</span> Retour</a>` : ""}${n ? `<p>Étape ${n} sur ${t}</p>` : ""}</div>${n ? `<div class="prog" aria-hidden="true"><i style="width:${Math.round(n/t*100)}%"></i></div>` : ""}`;
@@ -807,12 +881,14 @@ const V = {
         ${pins}</svg></div>
       <h1 tabindex="-1">Demandes près de moi</h1>
       <p class="count">${np ? `${np} ${np > 1 ? "demandes" : "demande"} près de chez vous` : ""}</p>
+      <div class="actions" style="margin:6px 0 4px"><a class="btn s wide" href="#sans-tel">Inscrire un voisin sans téléphone</a></div>
       ${H.refused ? `<div class="undo" role="status"><span>Demande refusée</span><button type="button" class="btn s sm" id="undo" data-a="undo">Revenir</button></div>` : ""}
       ${H.pending.map(id => { const p = PEOPLE[id]; return `<div class="req-c" id="req-${id}"><p class="n">${esc(p.nom)}</p><p class="soft">${esc(p.adresse)}</p><p class="soft">${esc(p.detail)}</p><p class="when">${esc(p.quand)}</p>
         <div class="row2"><button type="button" class="btn p" data-a="accept" data-id="${id}" aria-label="Accepter la demande de ${esc(p.nom)}">Accepter</button><button type="button" class="btn s" data-a="refuse" data-id="${id}" aria-label="Refuser la demande de ${esc(p.nom)}">Refuser</button></div></div>`; }).join("")}
       ${np ? "" : `<p class="empty">Aucune demande près de vous pour le moment.</p>`}
       <h2 class="list" id="mes">Mes demandes validées</h2>
       ${acc || `<p class="empty">Vous n'avez pas encore accepté de demande.</p>`}
+      ${(H.proteges || []).length ? `<h2 class="list">Voisins dont je suis référent</h2><div class="refs">${H.proteges.map(x => `<div class="req-c"><p class="n">${esc(x.prenom)} ${esc(x.nom)}</p><p class="soft">${esc(x.rue)}${x.etage ? " · " + esc(/^rdc$/i.test(x.etage) ? "rez-de-chaussée" : x.etage + "e étage") : ""} · ${esc(x.cp)} ${esc(x.ville)}</p><p class="soft">Fiche n° ${esc(x.fiche)}</p></div>`).join("")}</div>` : ""}
       <p class="sample">Demandes d'exemple pour la démonstration.</p>`,
     after(r){
       r.addEventListener("click", e => {
@@ -830,6 +906,123 @@ const V = {
         save(); render(f); if(msg) say(msg);
       });
     }};
+  },
+
+  /* Inscrire un voisin sans téléphone (côté voisin aidant) : 1 · la fiche */
+  "sans-tel"(){
+    const n = need("propose"); if(n) return n;
+    return {t:"Inscrire un voisin sans téléphone", h:`${top(1,3,"demandes")}
+      <h1 tabindex="-1">Inscrire un voisin sans téléphone</h1>
+      <p class="sub">Il a rempli la fiche papier ? Vous devenez son <strong>référent</strong> : son compte est créé, et c'est vous qui recevez les messages à sa place.</p>
+      <figure class="fiche-ph">
+        <svg viewBox="0 0 200 250" aria-hidden="true"><rect x="8" y="6" width="184" height="236" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><rect x="26" y="26" width="84" height="12" rx="6" fill="#f7c948"/><rect x="26" y="48" width="104" height="8" rx="4" fill="var(--line)"/><rect x="134" y="24" width="44" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M142 32h10v10h-10zM160 32h10v10h-10zM142 50h10v10h-10zM160 50h4v4h-4zM166 56h4v4h-4z" fill="currentColor"/><g fill="none" stroke="#9aa3b8" stroke-width="2.5"><rect x="26" y="88" width="152" height="22" rx="4"/><rect x="26" y="122" width="152" height="22" rx="4"/><rect x="26" y="156" width="152" height="22" rx="4"/><rect x="26" y="190" width="152" height="36" rx="4"/></g></svg>
+        <figcaption>La fiche d'inscription papier</figcaption>
+      </figure>
+      <input type="file" id="photo" accept="image/*" capture="environment" class="sr" tabindex="-1" aria-hidden="true">
+      <div class="actions">
+        <button type="button" class="btn p wide" id="scan">Scanner le QR code de la fiche</button>
+        <button type="button" class="btn s wide" id="demo">Essayer avec une fiche d'exemple</button>
+      </div>
+      <p class="note">Prenez la fiche entière en photo, bien à plat et à la lumière. <a href="fiche/fiche-vierge.pdf" target="_blank" rel="noopener">Imprimer une fiche vierge</a></p>`,
+    after(r){
+      const inp = $("#photo", r);
+      $("#scan", r).addEventListener("click", () => inp.click());
+      inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; if(f){ SHOT = {blob:f, url:URL.createObjectURL(f)}; send({type:"fiche_photo", source:"appareil"}); location.hash = "lecture"; } });
+      $("#demo", r).addEventListener("click", async e => {
+        e.target.disabled = true; e.target.textContent = "Chargement de la fiche…";
+        try{ const b = await (await fetch("fiche/exemple-jacqueline.jpg")).blob(); SHOT = {blob:b, url:URL.createObjectURL(b)}; send({type:"fiche_photo", source:"exemple"}); location.hash = "lecture"; }
+        catch(err){ e.target.disabled = false; e.target.textContent = "Essayer avec une fiche d'exemple"; say("La fiche d'exemple n'a pas pu être chargée."); }
+      });
+    }};
+  },
+
+  /* 2 · lecture du QR code puis du texte de la fiche */
+  lecture(){
+    const n = need("propose"); if(n) return n;
+    if(!SHOT) return "sans-tel";
+    return {t:"Lecture de la fiche", h:`${top(2,3,"sans-tel")}
+      <h1 tabindex="-1">Lecture de la fiche</h1>
+      <img class="shot" src="${SHOT.url}" alt="Photo de la fiche d'inscription">
+      <ol class="lsteps" aria-live="polite">
+        <li id="st-qr" class="run"><span class="dot" aria-hidden="true"></span><span>Recherche du QR code…</span></li>
+        <li id="st-ocr"><span class="dot" aria-hidden="true"></span><span>Lecture de l'écriture</span><span class="bar" aria-hidden="true"><i id="ocr-bar"></i></span></li>
+      </ol>
+      <div id="lect-err"></div>`,
+    after(r){
+      const qrLi = $("#st-qr", r), ocrLi = $("#st-ocr", r), err = $("#lect-err", r);
+      const set = (li, cls, txt) => { li.className = cls; li.children[1].textContent = txt; };
+      let alive = true; cleanup = () => { alive = false; };
+      (async () => {
+        try{
+          const img = await loadImg(SHOT.url);
+          await need3p("vendor/jsQR.js", () => window.jsQR);
+          const code = findQR(img);
+          if(!alive) return;
+          if(!code || !/^CDB-FICHE-\d+$/.test(code)){
+            set(qrLi, "bad", "QR code introuvable");
+            err.innerHTML = `<div class="ask" style="border-color:var(--line)"><p>Je ne trouve pas le QR code de la fiche.</p><p class="sub" style="margin:0">Reprenez la photo en cadrant toute la fiche, bien à plat.</p><a class="btn p wide" href="#sans-tel">Reprendre la photo</a></div>`;
+            $("a", err).focus(); send({type:"fiche_qr_absent"}); return;
+          }
+          const num = code.split("-").pop();
+          set(qrLi, "ok", `QR code lu : fiche n° ${num}`);
+          set(ocrLi, "run", "Lecture de l'écriture… 0 %");
+          let data = {};
+          try{ data = parseFiche(await ocr(img, p => { if(alive){ ocrLi.children[1].textContent = `Lecture de l'écriture… ${Math.round(p*100)} %`; $("#ocr-bar", r).style.width = Math.round(p*100) + "%"; } })); set(ocrLi, "ok", "Écriture lue"); }
+          catch(e2){ set(ocrLi, "bad", "Lecture automatique indisponible, vous compléterez à la main"); }
+          if(!alive) return;
+          FICHE = {num, ...data};
+          send({type:"fiche_lue", fiche:num, champs:Object.keys(data).filter(k => data[k]).length});
+          timer = setTimeout(() => { location.hash = "fiche"; }, 700);
+        }catch(e){
+          set(qrLi, "bad", "La photo n'a pas pu être lue");
+          err.innerHTML = `<div class="actions"><a class="btn p wide" href="#sans-tel">Reprendre la photo</a></div>`;
+        }
+      })();
+    }};
+  },
+
+  /* 3 · vérification et création du compte, le voisin devient référent */
+  fiche(){
+    const n = need("propose"); if(n) return n;
+    if(!FICHE) return "sans-tel";
+    const F = FICHE, got = ["nom","prenom","rue","cp","ville"].filter(k => F[k]).length;
+    const fld = (k, label, o={}) => field(k, label, o).replace(`value="${esc(val(k))}"`, `value="${esc(F[k] || "")}"`);
+    return {t:"Vérifier la fiche", h:`${top(3,3,"sans-tel")}
+      <h1 tabindex="-1">Vérifiez la fiche${F.prenom ? " de " + esc(F.prenom) : ""}</h1>
+      <p class="sub">${got ? "Lu sur la fiche n° " + esc(F.num) + ". Corrigez ce qui est mal lu." : "Fiche n° " + esc(F.num) + ". Recopiez les informations de la fiche."}</p>
+      <form id="frm" novalidate>
+        <div class="two">${fld("nom","Nom",{ac:"off"})}${fld("prenom","Prénom",{ac:"off"})}</div>
+        <h2 class="sep">Adresse</h2>
+        ${fld("rue","Numéro et rue",{ac:"off"})}
+        ${fld("comp","Complément",{req:false,ac:"off"})}
+        <div class="cpv">${fld("cp","Code postal",{im:"numeric",max:"5",ac:"off"})}${fld("ville","Ville",{ac:"off"})}</div>
+        ${fld("etage","Étage",{req:false,ac:"off"})}
+        ${fld("tel","Téléphone fixe",{req:false,type:"tel",ac:"off",hint:"Les SMS iront sur votre téléphone, en tant que référent."})}
+        <div class="card ref"><p><strong>Référent :</strong> ${esc(S.prenom)} ${esc(S.nom)} · ${esc(S.tel || val("tel"))}</p></div>
+        <div class="actions"><button class="btn p wide" type="submit">Créer son compte</button></div>
+      </form>`,
+    after(r){
+      $("#frm", r).addEventListener("submit", e => {
+        e.preventDefault();
+        const filled = v => v.length > 0;
+        if(!check([["nom", filled, "Indiquez son nom."], ["prenom", filled, "Indiquez son prénom."], ["rue", filled, "Indiquez son numéro et sa rue."],
+          ["cp", v => /^\d{5}$/.test(v), "Le code postal a 5 chiffres."], ["ville", filled, "Indiquez sa ville."],
+          ["tel", v => !v || /^(\+33|0)\s?[1-9]([\s.-]?\d{2}){4}$/.test(v), "Numéro à 10 chiffres, ou laissez vide."]])) return;
+        const p = {fiche:F.num, role:"aide"}; for(const k of ["nom","prenom","rue","comp","cp","ville","etage","tel"]) p[k] = $("#i-"+k).value.trim();
+        S.h.proteges = [...(S.h.proteges || []).filter(x => x.fiche !== F.num), p]; save();
+        send({type:"inscription", porte:"sans-telephone", role:"aide", fiche:F.num, cp:p.cp, ville:p.ville, referent:S.email});
+        LAST = p; FICHE = null; location.hash = "inscrit";
+      });
+    }};
+  },
+
+  inscrit(){
+    const n = need("propose"); if(n) return n;
+    if(!LAST) return "demandes";
+    return {t:"Compte créé", h:`${top(0,0,null)}
+      <div class="center">${OK("bigok")}<h1 tabindex="-1">Compte créé pour ${esc(LAST.prenom)} ${esc(LAST.nom)}</h1>
+      <p class="sub">Vous êtes son référent. Ses messages arrivent sur votre téléphone, et ses demandes apparaissent dans votre compte.</p></div>
+      <div class="actions"><a class="btn p wide" href="#demandes">Retour à mes demandes</a><a class="btn s wide" href="#sans-tel">Inscrire un autre voisin</a></div>`};
   }
 };
 function annulee(){
