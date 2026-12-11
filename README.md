@@ -6,12 +6,25 @@ Une appli d'entraide entre voisins. Un voisin sort et rentre les poubelles des p
 
 ## Ce qu'il y a dans le dépôt
 
-- `index.html` : la landing page et tout le parcours cliquable, dans un seul fichier. Pas de framework, pas de build, pas de `npm install` de 40 minutes. Je sais, ça vous change.
-- `wireframe/` : le wireframe d'origine. Pour ceux qui aiment savoir d'où viennent les choses (donc personne, mais bon).
+| Dossier | Ce que c'est | Quoi ouvrir |
+| --- | --- | --- |
+| `/` | La landing page et tout le parcours cliquable, dans un seul fichier. Pas de framework, pas de build, pas de `npm install` de 40 minutes. Je sais, ça vous change. | `index.html` |
+| `design-system/` | Le design system : couleurs, typo, composants `cdb-` en HTML/CSS pur, logos et illustrations. La base pour toutes les prochaines features, donc pas touche sans lire le guide. | `index.html` pour la galerie, `README.md` pour les règles |
+| `slider/` | Le slider de choix du créneau dans sa version d'origine, avec son switch jour/nuit et son lutin. | `index.html` |
+| `wireframe/` | Le wireframe d'origine. Pour ceux qui aiment savoir d'où viennent les choses (donc personne, mais bon). | le fichier `.html` |
 
-## Comment l'ouvrir
+### Pour réutiliser le design system
 
-Double-cliquez sur `index.html`. Voilà. C'est tout. Même vous, vous y arriverez.
+Dans une nouvelle page, chargez les polices, puis `design-system/tokens.css`, puis `design-system/components/bundle.css` :
+
+```html
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/components/bundle.css">
+<button class="cdb-btn cdb-btn--primary">J'ai besoin d'aide</button>
+```
+
+Chaque composant a sa fiche dans `design-system/components/<Nom>/README.md`. Les valeurs de référence sont dans `tokens.json` ; `tokens.css` en est la version CSS.
 
 ## Ce que vous pouvez tester
 

@@ -1,0 +1,44 @@
+/* Coup de Bac : variables CSS générées depuis tokens.json */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1526);
+  --card:light-dark(#f5f7fa,#151f36);
+  --sky:light-dark(#e8effb,#1a2540);
+  --line:light-dark(#e4e8ef,#26324d);
+  --ink:light-dark(#14213d,#eef1f7);
+  --ink-soft:light-dark(#56607a,#aab3c8);
+  --navy:light-dark(#14213d,#14213d);
+  --on-navy:light-dark(#ffffff,#ffffff);
+  --yellow:light-dark(#f7c948,#f7c948);
+  --on-yellow:light-dark(#14213d,#14213d);
+  --primary:light-dark(#14213d,#f7c948);
+  --on-primary:light-dark(#ffffff,#14213d);
+  --success:light-dark(#1f8a5b,#2fa872);
+  --danger:light-dark(#c0392b,#ff8a7a);
+  --focus:light-dark(#3d7bff,#7aa5ff);
+  --font-display:"Plus Jakarta Sans", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-text:"Atkinson Hyperlegible", system-ui, sans-serif;
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+  --space-7:48px;
+  --space-8:72px;
+  --space-9:104px;
+  --radius-sm:11px;
+  --radius-md:14px;
+  --radius-tile:16px;
+  --radius-lg:24px;
+  --radius-xl:32px;
+  --radius-pill:999px;
+  --shadow-primary:0 6px 18px rgba(20,33,61,0.22);
+  --shadow-accent:0 6px 18px rgba(247,201,72,0.35);
+  --shadow-float:0 12px 30px rgba(20,33,61,0.14);
+  --shadow-dialog:0 30px 80px rgba(0,0,0,0.25);
+  --control-height:56px;
+  --touch-target:44px;
+  --content-max:1180px;
+  --measure:30em;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}

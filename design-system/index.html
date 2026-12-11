@@ -1,0 +1,92 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coup de Bac · Design system</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components/bundle.css">
+<style>.g{max-width:1100px;margin:0 auto;padding:32px max(5vw,16px)}.g h1{font:800 40px/1.1 var(--font-display);letter-spacing:-.02em;margin:0 0 8px}.g>p{color:var(--ink-soft);margin:0 0 28px}
+.g h2{font:700 24px var(--font-display);margin:40px 0 12px}.cardx{border:1px solid var(--line);border-radius:var(--radius-lg);margin-bottom:20px;overflow:hidden}.cardx h3{font:700 16px var(--font-text);margin:0;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.sw div{border-radius:16px;border:1px solid var(--line);overflow:hidden;font-size:14px}.sw i{display:block;height:64px}.sw span{display:block;padding:8px 10px}
+.tbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}</style></head><body><div class="g">
+<h1>Coup de Bac · Design system</h1><p>Les couleurs, les composants <code>cdb-</code> et les illustrations. Le guide complet (ton, accessibilité, règles) est dans <a href="README.md">README.md</a>.</p>
+<div class="tbar"><button class="cdb-btn cdb-btn--ghost cdb-btn--sm" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">Changer de thème</button></div>
+<h2>Couleurs</h2><div class="sw">
+<div><i style="background:var(--bg)"></i><span><b>bg</b><br>#ffffff / #0e1526</span></div>
+<div><i style="background:var(--card)"></i><span><b>card</b><br>#f5f7fa / #151f36</span></div>
+<div><i style="background:var(--sky)"></i><span><b>sky</b><br>#e8effb / #1a2540</span></div>
+<div><i style="background:var(--line)"></i><span><b>line</b><br>#e4e8ef / #26324d</span></div>
+<div><i style="background:var(--ink)"></i><span><b>ink</b><br>#14213d / #eef1f7</span></div>
+<div><i style="background:var(--ink-soft)"></i><span><b>ink-soft</b><br>#56607a / #aab3c8</span></div>
+<div><i style="background:var(--navy)"></i><span><b>navy</b><br>#14213d / #14213d</span></div>
+<div><i style="background:var(--on-navy)"></i><span><b>on-navy</b><br>#ffffff / #ffffff</span></div>
+<div><i style="background:var(--yellow)"></i><span><b>yellow</b><br>#f7c948 / #f7c948</span></div>
+<div><i style="background:var(--on-yellow)"></i><span><b>on-yellow</b><br>#14213d / #14213d</span></div>
+<div><i style="background:var(--primary)"></i><span><b>primary</b><br>#14213d / #f7c948</span></div>
+<div><i style="background:var(--on-primary)"></i><span><b>on-primary</b><br>#ffffff / #14213d</span></div>
+<div><i style="background:var(--success)"></i><span><b>success</b><br>#1f8a5b / #2fa872</span></div>
+<div><i style="background:var(--danger)"></i><span><b>danger</b><br>#c0392b / #ff8a7a</span></div>
+<div><i style="background:var(--focus)"></i><span><b>focus</b><br>#3d7bff / #7aa5ff</span></div>
+</div><h2>Illustrations et logos</h2><div class="sw">
+<div style="background:#fff"><img src="assets/Logos/coup-de-bac-logo.svg" alt="" style="display:block;width:100%;height:120px;object-fit:contain;padding:10px;box-sizing:border-box"><span style="color:#14213d">coup-de-bac-logo.svg</span></div>
+<div style="background:#fff"><img src="assets/Logos/coup-de-bac-mark.svg" alt="" style="display:block;width:100%;height:120px;object-fit:contain;padding:10px;box-sizing:border-box"><span style="color:#14213d">coup-de-bac-mark.svg</span></div>
+<div style="background:#fff"><img src="assets/Illustrations/scene-voisin-bac.svg" alt="" style="display:block;width:100%;height:120px;object-fit:contain;padding:10px;box-sizing:border-box"><span style="color:#14213d">scene-voisin-bac.svg</span></div>
+<div style="background:#fff"><img src="assets/Illustrations/scene-fauteuil-voisine.svg" alt="" style="display:block;width:100%;height:120px;object-fit:contain;padding:10px;box-sizing:border-box"><span style="color:#14213d">scene-fauteuil-voisine.svg</span></div>
+<div style="background:#fff"><img src="assets/Illustrations/bac-jaune.svg" alt="" style="display:block;width:100%;height:120px;object-fit:contain;padding:10px;box-sizing:border-box"><span style="color:#14213d">bac-jaune.svg</span></div>
+</div>
+<h2>Structure</h2>
+<div class="cardx"><h3>CtaBanner · <a href="components/CtaBanner/README.md">fiche</a></h3><div style="padding:24px">
+<section class="cdb-cta" aria-labelledby="t-end">
+<h2 id="t-end">Plus personne seul face à son bac.</h2>
+<div class="cdb-cta__actions"><button class="cdb-btn cdb-btn--accent" aria-haspopup="dialog">J'ai besoin d'aide</button><button class="cdb-btn cdb-btn--ghost" aria-haspopup="dialog">Je veux aider</button></div>
+</section>
+</div></div>
+<div class="cardx"><h3>Scene · <a href="components/Scene/README.md">fiche</a></h3><div style="padding:24px;max-width:560px">
+<figure class="cdb-scene">
+<div class="cdb-notif" aria-hidden="true"><div><b>Bac sorti</b><small>par Thomas · 19:02</small></div></div>
+<img src="assets/Illustrations/scene-voisin-bac.svg" alt="Une dame âgée regarde un jeune voisin emmener son bac de tri jaune. Une notification indique « Bac sorti par Thomas ».">
+</figure>
+</div></div>
+<div class="cardx"><h3>SiteFooter · <a href="components/SiteFooter/README.md">fiche</a></h3><footer class="cdb-footer"><div class="cdb-footer__in"><span>© 2026 Coup de Bac, projet en cours de conception</span><span>Illustrations : <a href="https://www.openpeeps.com/">Open Peeps</a> (CC0)</span></div></footer></div>
+<div class="cardx"><h3>SiteHeader · <a href="components/SiteHeader/README.md">fiche</a></h3><a class="cdb-skip" href="#contenu">Aller au contenu</a>
+<header class="cdb-header"><div class="cdb-header__in">
+<a class="cdb-logo" href="#contenu" aria-label="Coup de Bac, accueil"><img src="assets/Logos/coup-de-bac-mark.svg" alt="">Coup de Bac</a>
+<nav class="cdb-nav" aria-label="Navigation principale"><a href="#comment">Comment ça marche</a><a href="#pour-qui">Pour qui</a><a href="#questions">Questions</a><button class="cdb-btn cdb-btn--primary cdb-btn--sm" aria-haspopup="dialog">Être aidé</button></nav>
+</div></header>
+<main id="contenu" tabindex="-1"></main></div>
+<h2>Actions</h2>
+<div class="cardx"><h3>Button · <a href="components/Button/README.md">fiche</a></h3><div class="cdb-demo"><button class="cdb-btn cdb-btn--primary">J'ai besoin d'aide</button><button class="cdb-btn cdb-btn--accent">Je veux aider un voisin</button><button class="cdb-btn cdb-btn--ghost">Plus tard</button><button class="cdb-btn cdb-btn--primary cdb-btn--sm">Être aidé</button></div></div>
+<div class="cardx"><h3>ChoiceCard · <a href="components/ChoiceCard/README.md">fiche</a></h3><div class="cdb-demo col"><div class="cdb-choice cdb-choice--main"><h3>Sortir le bac est devenu difficile</h3><p>Pour vous ou un proche.</p><button class="cdb-btn cdb-btn--primary">J'ai besoin d'aide</button></div><div class="cdb-choice"><h3>Vous avez cinq minutes</h3><p>Aidez un voisin sur votre trajet.</p><button class="cdb-btn cdb-btn--accent">Je veux aider un voisin</button></div></div></div>
+<h2>Contenu</h2>
+<div class="cardx"><h3>Accordion · <a href="components/Accordion/README.md">fiche</a></h3><div class="cdb-acc"><details open><summary>Est-ce que c'est payant ?</summary><p>Non, gratuit pour les personnes aidées.</p></details><details><summary>Je n'ai pas de smartphone, comment faire ?</summary><p>Un proche peut faire la demande pour vous.</p></details><details><summary>Comment savoir à qui je confie mon bac ?</summary><p>Chaque voisin vérifie son identité.</p></details></div></div>
+<div class="cardx"><h3>Badge · <a href="components/Badge/README.md">fiche</a></h3><div class="cdb-demo"><span class="cdb-badge">Bientôt disponible</span><span class="cdb-badge">Nouveau</span></div></div>
+<div class="cardx"><h3>CheckItem · <a href="components/CheckItem/README.md">fiche</a></h3><div class="cdb-demo"><span class="cdb-check">Gratuit</span><span class="cdb-check">Voisins vérifiés</span></div></div>
+<div class="cardx"><h3>Notification · <a href="components/Notification/README.md">fiche</a></h3><div class="cdb-demo"><div class="cdb-notif"><div><b>Bac sorti</b><small>par Thomas · 19:02</small></div></div><div class="cdb-notif"><div><b>Bac rentré</b><small>par Inès · 07:42</small></div></div></div></div>
+<div class="cardx"><h3>StepCard · <a href="components/StepCard/README.md">fiche</a></h3><ol class="cdb-steps"><li class="cdb-step"><span class="cdb-step__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg></span><span class="cdb-step__num" aria-hidden="true">1</span><h3>Vos jours de collecte</h3><p>Indiqués une seule fois.</p></li><li class="cdb-step"><span class="cdb-step__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l2 2 4-4"/></svg></span><span class="cdb-step__num" aria-hidden="true">2</span><h3>Un voisin accepte</h3><p>Vérifié, de votre quartier.</p></li><li class="cdb-step"><span class="cdb-step__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1.2 12H7.2z"/><path d="M4 8h16M10 5h4"/><path d="M9.5 14l2 2 3.5-4"/></svg></span><span class="cdb-step__num" aria-hidden="true">3</span><h3>C'est fait</h3><p>Vous êtes prévenu par message.</p></li></ol></div>
+<h2>Formulaires</h2>
+<div class="cardx"><h3>Dialog · <a href="components/Dialog/README.md">fiche</a></h3><div class="cdb-demo"><div class="cdb-dialog cdb-dialog--inline" role="group" aria-label="Exemple de fenêtre"><span class="cdb-badge">Bientôt disponible</span><h2>Coup de Bac arrive bientôt</h2><p>Laissez votre contact, on vous prévient à l'ouverture.</p><div class="cdb-field"><label for="d">E-mail ou téléphone</label><input class="cdb-input" id="d" placeholder="jeanne@mail.fr"></div><div class="cdb-dialog__actions"><button class="cdb-btn cdb-btn--ghost">Plus tard</button><button class="cdb-btn cdb-btn--primary">Me prévenir</button></div></div></div></div>
+<div class="cardx"><h3>Field · <a href="components/Field/README.md">fiche</a></h3><form class="cdb-demo col" novalidate onsubmit="return false"><p style="font-size:15px;margin:0">Les champs marqués <span class="cdb-req" aria-hidden="true">*</span> sont obligatoires.</p><div class="cdb-field"><label for="a">E-mail ou téléphone <span class="cdb-req" aria-hidden="true">*</span></label><input class="cdb-input" id="a" required aria-required="true" placeholder="jeanne@mail.fr"></div><div class="cdb-field"><label for="c">E-mail ou téléphone (erreur) <span class="cdb-req" aria-hidden="true">*</span></label><input class="cdb-input" id="c" aria-invalid="true" aria-describedby="ce" value="jeanne@"><span class="cdb-error" id="ce">Indiquez un e-mail ou un numéro de téléphone valide.</span></div></form></div>
+<h2>Divers</h2>
+<div class="cardx"><h3>Cover · <a href="components/Cover/README.md">fiche</a></h3><div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      yellow 176x232 slab bled off the top (identity colour, largest) . sky 192x160 tint . navy 128x200 bled off the right edge . success disc r16 once (only ever means done)
+  arrangement one tall yellow slab with satellites, bottoms on one line space-6 above the edge, gutters space-4
+  pattern     discs and pills from "coins arrondis généreux, radius-pill": the scene's soft yellow sun, disc halves cut into the sky block, a stack of pills on navy like bins in a row
+  scales      sides in space-2 multiples; gutters space-4 (16); corners radius-xl (32); pills rx = half height (8)
+-->
+<rect class="yel blk" x="16" y="-32" width="176" height="288" rx="32"/>
+<rect class="sky blk" x="208" y="96" width="192" height="160" rx="32"/>
+<circle class="soft" cx="300" cy="150" r="44"/>
+<rect class="nav blk" x="416" y="56" width="128" height="200" rx="32"/>
+<rect class="yel" x="436" y="96" width="44" height="16" rx="8"/>
+<rect class="yel" x="436" y="128" width="28" height="16" rx="8"/>
+<rect class="yel" x="436" y="160" width="44" height="16" rx="8"/>
+<rect class="yel" x="436" y="192" width="20" height="16" rx="8"/>
+<rect class="nav" x="40" y="168" width="56" height="16" rx="8"/>
+<rect class="nav" x="40" y="200" width="96" height="16" rx="8"/>
+<circle class="ok" cx="368" cy="224" r="16"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Coup de<br>Bac</h1>
+<p class="tag">Un voisin sort vos poubelles. Lisible par tous, d'abord.</p>
+</div>
+</div></div>
+</div></body></html>

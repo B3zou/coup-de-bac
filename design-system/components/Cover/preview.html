@@ -1,0 +1,53 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Coup de Bac</title>
+<style>
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font-text);overflow:hidden}
+  .cover{position:relative;height:288px;overflow:hidden}
+  .art{position:absolute;top:0;left:480px;width:480px;height:288px;overflow:hidden}
+  .art svg{display:block;width:480px;height:288px}
+  .yel{fill:var(--yellow)}
+  .nav{fill:var(--navy)}
+  .sky{fill:var(--sky)}
+  .ok{fill:var(--success)}
+  .soft{fill:var(--yellow);opacity:.55}
+  .blk{rx:var(--radius-xl)}
+  .words{position:absolute;left:var(--space-6);bottom:var(--space-6);max-width:440px}
+  .name{margin:0;font-family:var(--font-display);font-size:80px;line-height:.95;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .tag{margin:var(--space-2) 0 0 4px;font-size:14px;line-height:20px;color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      yellow 176x232 slab bled off the top (identity colour, largest) . sky 192x160 tint . navy 128x200 bled off the right edge . success disc r16 once (only ever means done)
+  arrangement one tall yellow slab with satellites, bottoms on one line space-6 above the edge, gutters space-4
+  pattern     discs and pills from "coins arrondis généreux, radius-pill": the scene's soft yellow sun, disc halves cut into the sky block, a stack of pills on navy like bins in a row
+  scales      sides in space-2 multiples; gutters space-4 (16); corners radius-xl (32); pills rx = half height (8)
+-->
+<rect class="yel blk" x="16" y="-32" width="176" height="288" rx="32"/>
+<rect class="sky blk" x="208" y="96" width="192" height="160" rx="32"/>
+<circle class="soft" cx="300" cy="150" r="44"/>
+<rect class="nav blk" x="416" y="56" width="128" height="200" rx="32"/>
+<rect class="yel" x="436" y="96" width="44" height="16" rx="8"/>
+<rect class="yel" x="436" y="128" width="28" height="16" rx="8"/>
+<rect class="yel" x="436" y="160" width="44" height="16" rx="8"/>
+<rect class="yel" x="436" y="192" width="20" height="16" rx="8"/>
+<rect class="nav" x="40" y="168" width="56" height="16" rx="8"/>
+<rect class="nav" x="40" y="200" width="96" height="16" rx="8"/>
+<circle class="ok" cx="368" cy="224" r="16"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Coup de<br>Bac</h1>
+<p class="tag">Un voisin sort vos poubelles. Lisible par tous, d'abord.</p>
+</div>
+</div>
+</body>
+</html>

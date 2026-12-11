@@ -1,0 +1,80 @@
+{
+ "v": 3,
+ "assetGroups": {
+  "Illustrations": {
+   "files": {
+    "bac-jaune.svg": {
+     "blob": "b4cbb4dd0d5dce863cdf7420e5d19346",
+     "name": "bac-jaune.svg",
+     "size": 622,
+     "type": "image/svg+xml"
+    },
+    "scene-fauteuil-voisine.svg": {
+     "blob": "63f87dfd75bba6814a45e5c0ef17d50a",
+     "name": "scene-fauteuil-voisine.svg",
+     "size": 97059,
+     "type": "image/svg+xml"
+    },
+    "scene-voisin-bac.svg": {
+     "blob": "7114db00b04e550b5f911f4b1b31907d",
+     "name": "scene-voisin-bac.svg",
+     "size": 59096,
+     "type": "image/svg+xml"
+    }
+   },
+   "name": "Illustrations",
+   "order": [
+    "scene-voisin-bac.svg",
+    "scene-fauteuil-voisine.svg",
+    "bac-jaune.svg"
+   ],
+   "tile": "l"
+  },
+  "Logos": {
+   "files": {
+    "coup-de-bac-logo.svg": {
+     "blob": "6b5e6abeed9597e38c3241ef7d90f4f0",
+     "name": "coup-de-bac-logo.svg",
+     "size": 591,
+     "type": "image/svg+xml"
+    },
+    "coup-de-bac-mark.svg": {
+     "blob": "7b3d241074ca6b3c853ee10925161b90",
+     "name": "coup-de-bac-mark.svg",
+     "size": 425,
+     "type": "image/svg+xml"
+    }
+   },
+   "name": "Logos",
+   "order": [
+    "coup-de-bac-logo.svg",
+    "coup-de-bac-mark.svg"
+   ],
+   "tile": "m"
+  }
+ },
+ "blobs": {},
+ "createdOnFiles": {
+  "at": "2026-12-11T08:44:54Z",
+  "v": 1
+ },
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "groups": [
+  "Logos",
+  "Illustrations"
+ ],
+ "lastChange": {
+  "by": "Bezou",
+  "at": "2026-12-11T08:46:47Z",
+  "via": "Claude (chat)",
+  "note": "Ajout des composants SiteHeader, Scene, CtaBanner, SiteFooter"
+ },
+ "layout": "files",
+ "libraries": [],
+ "namespace": "CoupDeBac",
+ "sections": {},
+ "title": "Coup de Bac"
+}
