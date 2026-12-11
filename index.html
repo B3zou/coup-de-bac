@@ -372,6 +372,17 @@ fieldset.roles legend{font:700 22px/1.2 "Plus Jakarta Sans",sans-serif;margin-bo
 .card.ref{margin-top:22px}
 .refs{display:grid;gap:10px;margin-top:14px}
 .refs .req-c{margin-top:0}
+.cam{position:relative;border-radius:24px;overflow:hidden;background:#0e1526;aspect-ratio:3/4;max-height:62vh;margin:0 auto;width:100%}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-frame{position:absolute;inset:7% 9%;border-radius:18px;box-shadow:0 0 0 999px rgba(14,21,38,.35);background:
+ linear-gradient(#f7c948,#f7c948) left top/36px 5px,linear-gradient(#f7c948,#f7c948) left top/5px 36px,
+ linear-gradient(#f7c948,#f7c948) right top/36px 5px,linear-gradient(#f7c948,#f7c948) right top/5px 36px,
+ linear-gradient(#f7c948,#f7c948) left bottom/36px 5px,linear-gradient(#f7c948,#f7c948) left bottom/5px 36px,
+ linear-gradient(#f7c948,#f7c948) right bottom/36px 5px,linear-gradient(#f7c948,#f7c948) right bottom/5px 36px;background-repeat:no-repeat;transition:box-shadow .2s}
+.cam.hit .cam-frame{box-shadow:0 0 0 999px rgba(31,138,91,.35),inset 0 0 0 4px #2fa872}
+.cam-msg{position:absolute;left:12px;right:12px;bottom:12px;margin:0;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.cam-msg:empty{display:none}
+.cam.off{aspect-ratio:auto;min-height:0;background:var(--card)}.cam.off video,.cam.off .cam-frame{display:none}.cam.off .cam-msg{position:static;color:var(--ink);text-shadow:none;padding:22px}
 @media(max-width:420px){.two{grid-template-columns:1fr}.cpv{grid-template-columns:110px minmax(0,1fr)}.appbar .badge{display:none}}
 </style>
 <div id="app">
@@ -926,13 +937,76 @@ const V = {
       <p class="note">Prenez la fiche entière en photo, bien à plat et à la lumière. <a href="fiche/fiche-vierge.pdf" target="_blank" rel="noopener">Imprimer une fiche vierge</a></p>`,
     after(r){
       const inp = $("#photo", r);
-      $("#scan", r).addEventListener("click", () => inp.click());
+      /* Caméra en direct quand le navigateur la permet ; sinon le sélecteur photo du téléphone, ouvert dans le même geste */
+      $("#scan", r).addEventListener("click", () => {
+        const fp = document.permissionsPolicy || document.featurePolicy;
+        const blocked = !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext && location.protocol !== "file:" || (fp && fp.allowsFeature && !fp.allowsFeature("camera"));
+        if(blocked){ send({type:"camera_indisponible", raison:"politique"}); inp.click(); } else location.hash = "camera";
+      });
       inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; if(f){ SHOT = {blob:f, url:URL.createObjectURL(f)}; send({type:"fiche_photo", source:"appareil"}); location.hash = "lecture"; } });
       $("#demo", r).addEventListener("click", async e => {
         e.target.disabled = true; e.target.textContent = "Chargement de la fiche…";
         try{ const b = await (await fetch("fiche/exemple-jacqueline.jpg")).blob(); SHOT = {blob:b, url:URL.createObjectURL(b)}; send({type:"fiche_photo", source:"exemple"}); location.hash = "lecture"; }
         catch(err){ e.target.disabled = false; e.target.textContent = "Essayer avec une fiche d'exemple"; say("La fiche d'exemple n'a pas pu être chargée."); }
       });
+    }};
+  },
+
+  /* 1 bis · viseur de l'appareil photo, le QR code déclenche la photo tout seul */
+  camera(){
+    const n = need("propose"); if(n) return n;
+    return {t:"Scanner la fiche", h:`${top(1,3,"sans-tel")}
+      <h1 tabindex="-1">Scanner la fiche</h1>
+      <p class="sub" id="cam-hint">Cadrez toute la fiche. La photo se prend toute seule dès que le QR code est lu.</p>
+      <div class="cam" id="cam"><video id="vid" playsinline muted autoplay aria-label="Image de l'appareil photo"></video><span class="cam-frame" aria-hidden="true"></span><p class="cam-msg" id="cam-msg" role="status">Ouverture de l'appareil photo…</p></div>
+      <input type="file" id="photo2" accept="image/*" capture="environment" class="sr" tabindex="-1" aria-hidden="true">
+      <div class="actions">
+        <button type="button" class="btn p wide" id="shoot" disabled>Prendre la photo</button>
+        <button type="button" class="btn s wide" id="pick">Importer une photo</button>
+      </div>`,
+    after(r){
+      const vid = $("#vid", r), msg = $("#cam-msg", r), inp = $("#photo2", r), shoot = $("#shoot", r);
+      let stream = null, loop = 0, alive = true, busy = false;
+      cleanup = () => { alive = false; cancelAnimationFrame(loop); clearTimeout(loop); if(stream) stream.getTracks().forEach(t => t.stop()); };
+      const fromFile = f => { if(f){ SHOT = {blob:f, url:URL.createObjectURL(f)}; send({type:"fiche_photo", source:"import"}); location.hash = "lecture"; } };
+      $("#pick", r).addEventListener("click", () => inp.click());
+      inp.addEventListener("change", () => fromFile(inp.files && inp.files[0]));
+      const grab = auto => {
+        if(busy || !vid.videoWidth) return; busy = true;
+        const c = document.createElement("canvas"); c.width = vid.videoWidth; c.height = vid.videoHeight; c.getContext("2d").drawImage(vid, 0, 0);
+        c.toBlob(b => { if(!alive) return; SHOT = {blob:b, url:URL.createObjectURL(b)}; send({type:"fiche_photo", source: auto ? "camera_auto" : "camera"}); location.hash = "lecture"; }, "image/jpeg", .92);
+      };
+      shoot.addEventListener("click", () => grab(false));
+      (async () => {
+        try{
+          if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("absent");
+          stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:"environment"}, width:{ideal:1920}, height:{ideal:1080}}});
+          if(!alive){ stream.getTracks().forEach(t => t.stop()); return; }
+          vid.srcObject = stream; await vid.play().catch(() => {});
+          msg.textContent = ""; shoot.disabled = false;
+          await need3p("vendor/jsQR.js", () => window.jsQR);
+          const c = document.createElement("canvas"), x = c.getContext("2d", {willReadFrequently:true});
+          let pass = 0;
+          const scan = () => {
+            if(!alive || busy) return;
+            if(vid.videoWidth){
+              const k = Math.min(1, (pass++ % 2 ? 1280 : 720) / Math.max(vid.videoWidth, vid.videoHeight));
+              c.width = Math.round(vid.videoWidth * k); c.height = Math.round(vid.videoHeight * k);
+              x.drawImage(vid, 0, 0, c.width, c.height);
+              const q = window.jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, {inversionAttempts:"dontInvert"});
+              if(q && /^CDB-FICHE-\d+$/.test(q.data.trim())){ $("#cam", r).classList.add("hit"); msg.textContent = "QR code lu, photo prise"; setTimeout(() => grab(true), 350); return; }
+            }
+            loop = setTimeout(scan, 220);
+          };
+          scan();
+        }catch(e){
+          $("#cam", r).classList.add("off");
+          msg.textContent = e && e.name === "NotAllowedError" ? "L'accès à l'appareil photo a été refusé." : "L'appareil photo en direct n'est pas disponible ici.";
+          $("#cam-hint", r).textContent = "Pas de souci : prenez la fiche en photo, ou choisissez une photo déjà prise.";
+          shoot.hidden = true; const pick = $("#pick", r); pick.className = "btn p wide"; pick.textContent = "Prendre ou choisir une photo"; pick.focus();
+          send({type:"camera_indisponible", raison: e && e.name || "absent"});
+        }
+      })();
     }};
   },
 
