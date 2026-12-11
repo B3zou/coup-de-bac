@@ -8,10 +8,24 @@ Une appli d'entraide entre voisins. Un voisin sort et rentre les poubelles des p
 
 | Dossier | Ce que c'est | Quoi ouvrir |
 | --- | --- | --- |
-| `/` | La landing page et tout le parcours cliquable, dans un seul fichier. Pas de framework, pas de build, pas de `npm install` de 40 minutes. Je sais, ça vous change. | `index.html` |
+| `/` | Page d’accueil et point d’entrée de la démo. | `index.html` |
+| `src/` | Sources de l’application et composants. | `main.js` |
 | `design-system/` | Le design system : couleurs, typo, composants `cdb-` en HTML/CSS pur, logos et illustrations. La base pour toutes les prochaines features, donc pas touche sans lire le guide. | `index.html` pour la galerie, `README.md` pour les règles |
 | `slider/` | Le slider de choix du créneau dans sa version d'origine, avec son switch jour/nuit et son lutin. | `index.html` |
 | `wireframe/` | Le wireframe d'origine. Pour ceux qui aiment savoir d'où viennent les choses (donc personne, mais bon). | le fichier `.html` |
+
+### Lancer et modifier la démo
+
+Ouvrez `index.html` directement pour tester la version du dépôt. Pour développer, lancez `npm ci` puis `npm run dev` et ouvrez http://127.0.0.1:8000. Après une modification des sources, `npm run build` régénère les fichiers à versionner dans `assets/`.
+
+### Architecture
+
+Le parcours suit le patron **contrôleur frontal**. À chaque changement d’ancre, `src/router.js` choisit la vue, applique sa redirection éventuelle, affiche son contenu et place le focus. Une vue peut renvoyer une fonction de nettoyage pour arrêter ses minuteries et ses écouteurs à la sortie de l’écran.
+
+- `src/views/` regroupe les écrans par parcours (inscription, créneau, demande d’aide, voisin).
+- `src/components/` contient notamment les champs avec leurs erreurs accessibles, l’indicateur d’étape et la confirmation d’annulation partagée entre les demandes en attente et confirmées.
+- `src/model/session.js` conserve le profil et les demandes pendant la session. `src/services/evenements.js` gère les événements de la démo.
+- `src/styles/` regroupe les feuilles de style par usage. Le balisage de la page d’accueil reste dans `index.html`.
 
 ### Pour réutiliser le design system
 
@@ -42,7 +56,7 @@ Tout marche au clavier et aux lecteurs d'écran, la police est faite pour les ge
 
 Les écrans de l'appli sont des ancres : `#inscription`, `#infos`, `#compte`, `#accueil`, `#creneau`, `#envoi`, `#attente`, `#confirmee`, `#demandes`.
 
-Pour récupérer les événements (visites, clics, inscriptions, demandes), mettez une URL dans la constante `ENDPOINT` en haut du script. Ils partent en POST JSON. Le mot de passe n'est jamais envoyé, contrairement à vos mots de passe collés sur des post-it.
+Pour récupérer les événements (visites, clics, inscriptions, demandes), mettez une URL dans la constante `ENDPOINT` dans `src/services/evenements.js`, puis lancez `npm run build`. Ils partent en POST JSON. Le mot de passe n'est jamais envoyé, contrairement à vos mots de passe collés sur des post-it.
 
 ## Les retours
 

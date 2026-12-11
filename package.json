@@ -1,0 +1,12 @@
+{
+  "name": "coup-de-bac",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --loader:.html=text --loader:.svg=text --outfile=assets/app.js",
+    "dev": "npm run build -- --servedir=. --serve=127.0.0.1:8000"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

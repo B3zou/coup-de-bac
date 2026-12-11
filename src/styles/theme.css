@@ -1,0 +1,107 @@
+/* Interrupteur jour / nuit : tout le dessin dépend de --t (0 jour, 1 nuit) */
+@property --t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.tg {
+  --t: 0;
+  --trk: color-mix(in srgb, #22315c calc(var(--t) * 100%), #bcd5fb);
+  position: relative;
+  flex: none;
+  width: 84px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--trk);
+  overflow: hidden;
+  touch-action: pan-y;
+  transition: --t 0.5s var(--ease);
+  box-shadow: inset 0 0 0 2px rgb(20 33 61/0.1);
+}
+.tg.drag {
+  transition: none;
+}
+.tg:focus-visible {
+  outline: 3px solid #3d7bff;
+  outline-offset: 3px;
+}
+.tg svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tg .cloud {
+  opacity: calc(1 - var(--t) * 1.6);
+  transform: translateX(calc(var(--t) * 16px));
+}
+.tg .stars {
+  opacity: calc(var(--t) * 1.6 - 0.6);
+  transform: translateY(calc((1 - var(--t)) * -10px));
+}
+.orb {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: color-mix(in srgb, #f4f1e4 calc(var(--t) * 100%), #f7c948);
+  transform: translateX(calc(var(--t) * 40px));
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--trk);
+  left: -5px;
+  top: -5px;
+  transform: translate(
+    calc((1 - var(--t)) * -30px),
+    calc((1 - var(--t)) * -30px)
+  );
+}
+/* Le nouveau thème s'ouvre en cercle depuis l'interrupteur */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theming body :not(.tg, .tg *) {
+  transition: none !important;
+}
+
+.top .wrap {
+  gap: 14px;
+}
+.top nav,
+.appbar {
+  margin-left: auto;
+}
+.tg {
+  --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@media (max-width: 480px) {
+  .logo {
+    font-size: 0;
+    gap: 0;
+  }
+  .top nav {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+  .cpv {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  .appbar .badge {
+    display: none;
+  }
+}

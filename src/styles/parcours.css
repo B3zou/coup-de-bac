@@ -1,0 +1,471 @@
+/* Parcours d'inscription et app (prototype), d'après le wireframe « ramassage solidaire » */
+:root {
+  --pri: light-dark(#14213d, #f7c948);
+  --onpri: light-dark(#fff, #14213d);
+  --ok: light-dark(#1f8a5b, #2fa872);
+  --bad: light-dark(#c0392b, #ff8a7a);
+  --focus: light-dark(#3d7bff, #7aa5ff);
+}
+#app,
+.appbar {
+  display: none;
+}
+.in-app #app {
+  display: block;
+}
+.in-app .appbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.in-app .top nav,
+.in-app #contenu,
+.in-app body > footer,
+.in-app > footer {
+  display: none;
+}
+.btn.sm {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 16px;
+}
+.btn.wide {
+  width: 100%;
+}
+.btn.y.big {
+  min-height: 72px;
+  font-size: 21px;
+}
+a.btn:focus-visible,
+.opt:has(input:focus-visible),
+.linkish:focus-visible,
+.demo:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--sky);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.badge svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.ico {
+  width: 22px;
+  height: 22px;
+  vertical-align: -5px;
+  margin-right: 4px;
+}
+.badge.ok {
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+}
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px max(5vw, 18px) 40px;
+}
+.app:focus {
+  outline: none;
+}
+.app h1 {
+  font-size: clamp(28px, 6vw, 38px);
+  font-weight: 800;
+  margin: 0 0 0.35em;
+}
+.app h1:focus {
+  outline: none;
+}
+.app h2 {
+  font-size: 22px;
+  margin: 0 0 0.5em;
+}
+.sub {
+  color: var(--soft);
+  margin: 0 0 22px;
+}
+.stepline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+.stepline p {
+  margin: 0;
+  color: var(--soft);
+  font-weight: 700;
+  font-size: 16px;
+  margin-left: auto;
+}
+.prog {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+  margin-bottom: 26px;
+  overflow: hidden;
+}
+.prog i {
+  display: block;
+  height: 100%;
+  background: var(--y);
+  border-radius: inherit;
+}
+fieldset.roles {
+  border: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+fieldset.roles legend {
+  font:
+    700 22px/1.2 "Plus Jakarta Sans",
+    sans-serif;
+  margin-bottom: 12px;
+  padding: 0;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 96px;
+  padding: 16px 18px;
+  border-radius: 24px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+}
+.opt:has(input:checked) {
+  border-color: var(--pri);
+  background: var(--sky);
+}
+.opt input {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--pri);
+}
+.opt > span:first-of-type {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.opt b {
+  font-size: 20px;
+}
+.opt small {
+  font-size: 16px;
+  color: var(--soft);
+  line-height: 1.35;
+}
+.opt .ic,
+.tile {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--y);
+  color: #14213d;
+  flex: none;
+}
+.opt .ic svg,
+.tile svg {
+  width: 26px;
+  height: 26px;
+}
+.fld {
+  margin-top: 18px;
+}
+.fld label {
+  display: block;
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.fld .hint {
+  display: block;
+  color: var(--soft);
+  font-size: 15px;
+  margin: -2px 0 6px;
+}
+.fld input {
+  width: 100%;
+  min-height: 56px;
+  font:
+    18px "Atkinson Hyperlegible",
+    sans-serif;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.fld input[aria-invalid="true"] {
+  border: 2px solid var(--bad);
+}
+.req {
+  color: var(--bad);
+}
+.optl {
+  color: var(--soft);
+  font-weight: 400;
+}
+.err {
+  display: block;
+  color: var(--bad);
+  font-size: 15px;
+  min-height: 0;
+  margin-top: 6px;
+}
+.err:empty {
+  margin: 0;
+}
+.pw {
+  display: flex;
+  gap: 8px;
+}
+.pw input {
+  flex: 1;
+}
+.pw .btn {
+  min-height: 56px;
+}
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.two .fld {
+  margin-top: 18px;
+}
+.cpv {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 12px;
+}
+.app h2.sep {
+  margin: 30px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 20px;
+}
+.note {
+  font-size: 15px;
+  color: var(--soft);
+  margin: 20px 0 0;
+}
+.actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.center {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px 0 8px;
+}
+.bigok {
+  width: 112px;
+  height: 112px;
+  margin-bottom: 12px;
+}
+.spin {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 8px solid var(--line);
+  border-top-color: var(--y);
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 22px 24px;
+  margin-top: 18px;
+}
+.card .when {
+  font:
+    800 26px/1.15 "Plus Jakarta Sans",
+    sans-serif;
+  margin: 6px 0 4px;
+}
+.card p {
+  margin: 0;
+}
+.card .soft {
+  color: var(--soft);
+}
+.ask {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 2px solid var(--bad);
+}
+.ask p {
+  font-weight: 700;
+  margin: 0;
+}
+.status {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--card);
+  font-weight: 700;
+  margin-top: 18px;
+}
+.who-v {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.av {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--y);
+  color: #14213d;
+  font:
+    800 22px "Plus Jakarta Sans",
+    sans-serif;
+  flex: none;
+}
+.demo {
+  display: block;
+  margin-top: 26px;
+  padding: 12px 16px;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  color: var(--soft);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  font-size: 16px;
+}
+.hello {
+  font-weight: 700;
+  color: var(--soft);
+  margin: 0 0 14px;
+}
+.app .stage {
+  margin-bottom: 22px;
+}
+.map {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--sky);
+  margin-bottom: 22px;
+}
+.map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.count {
+  color: var(--soft);
+  margin: 0 0 6px;
+}
+.req-c {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 20px 22px;
+  margin-top: 14px;
+}
+.req-c .n {
+  font:
+    700 20px/1.25 "Plus Jakarta Sans",
+    sans-serif;
+  margin: 0 0 4px;
+}
+.req-c p {
+  margin: 0;
+}
+.req-c .soft {
+  color: var(--soft);
+  font-size: 17px;
+}
+.req-c .when {
+  font-weight: 700;
+  margin-top: 8px;
+}
+.req-c .row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.req-c .col {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.req-c [role="status"] {
+  font-weight: 700;
+  margin-top: 12px;
+}
+.undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 12px 12px 12px 20px;
+  border-radius: 20px;
+  background: var(--sky);
+  font-weight: 700;
+}
+.empty {
+  color: var(--soft);
+  margin: 14px 0 0;
+}
+.app h2.list {
+  margin-top: 36px;
+}
+.sample {
+  font-size: 15px;
+  color: var(--soft);
+  margin: 22px 0 0;
+}
+.resetbar {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 max(5vw, 18px) 40px;
+  text-align: center;
+}
+.linkish {
+  background: none;
+  border: 0;
+  color: var(--soft);
+  font:
+    16px "Atkinson Hyperlegible",
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 8px;
+}
