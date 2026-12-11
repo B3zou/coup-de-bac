@@ -16,7 +16,7 @@ Une appli d'entraide entre voisins. Un voisin sort et rentre les poubelles des p
 
 ### Lancer et modifier la démo
 
-Ouvrez `index.html` directement pour tester la version du dépôt. Pour développer, lancez `npm ci` puis `npm run dev` et ouvrez http://127.0.0.1:8000. Après une modification des sources, `npm run build` régénère les fichiers à versionner dans `assets/`.
+Ouvrez `index.html` directement pour tester la version du dépôt. Pour développer, lancez `bun install --frozen-lockfile` puis `bun run dev` et ouvrez http://127.0.0.1:8000. Après une modification des sources, `bun run build` régénère les fichiers à versionner dans `assets/`.
 
 ### Architecture
 
@@ -56,7 +56,7 @@ Tout marche au clavier et aux lecteurs d'écran, la police est faite pour les ge
 
 Les écrans de l'appli sont des ancres : `#inscription`, `#infos`, `#compte`, `#accueil`, `#creneau`, `#envoi`, `#attente`, `#confirmee`, `#demandes`.
 
-Pour récupérer les événements (visites, clics, inscriptions, demandes), mettez une URL dans la constante `ENDPOINT` dans `src/services/evenements.js`, puis lancez `npm run build`. Ils partent en POST JSON. Le mot de passe n'est jamais envoyé, contrairement à vos mots de passe collés sur des post-it.
+Pour récupérer les événements (visites, clics, inscriptions, demandes), mettez une URL dans la constante `ENDPOINT` dans `src/services/evenements.js`, puis lancez `bun run build`. Ils partent en POST JSON. Le mot de passe n'est jamais envoyé, contrairement à vos mots de passe collés sur des post-it.
 
 ## Les retours
 
