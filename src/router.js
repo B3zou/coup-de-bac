@@ -7,7 +7,13 @@ import { accueil, envoi, attente, confirmee } from "./views/demande.js";
 import { creneau } from "./views/creneau.js";
 import { demandes } from "./views/voisin.js";
 
+import { sansTelephone, lecture, fiche, inscrit } from "./views/fiche.js";
+
 const routes = {
+  "sans-tel": sansTelephone,
+  lecture,
+  fiche,
+  inscrit,
   inscription,
   infos,
   compte,

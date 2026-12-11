@@ -45,6 +45,7 @@ export function demandes() {
       ${pins}</svg></div>
     <h1 tabindex="-1">Demandes près de moi</h1>
     <p class="count">${np ? `${np} ${np > 1 ? "demandes" : "demande"} près de chez vous` : ""}</p>
+      <div class="actions" style="margin:6px 0 4px"><a class="btn s wide" href="#sans-tel">Inscrire un voisin sans téléphone</a></div>
     ${H.refused ? `<div class="undo" role="status"><span>Demande refusée</span><button type="button" class="btn s sm" id="undo" data-a="undo">Revenir</button></div>` : ""}
     ${H.pending
       .map((id) => {
@@ -56,6 +57,7 @@ export function demandes() {
     ${np ? "" : `<p class="empty">Aucune demande près de vous pour le moment.</p>`}
     <h2 class="list" id="mes">Mes demandes validées</h2>
     ${acc || `<p class="empty">Vous n'avez pas encore accepté de demande.</p>`}
+      ${(H.proteges || []).length ? `<h2 class="list">Voisins dont je suis référent</h2><div class="refs">${H.proteges.map((x) => `<div class="req-c"><p class="n">${esc(x.prenom)} ${esc(x.nom)}</p><p class="soft">${esc(x.rue)}${x.etage ? " · " + esc(/^rdc$/i.test(x.etage) ? "rez-de-chaussée" : x.etage + "e étage") : ""} · ${esc(x.cp)} ${esc(x.ville)}</p><p class="soft">Fiche n° ${esc(x.fiche)}</p></div>`).join("")}</div>` : ""}
     <p class="sample">Demandes d'exemple pour la démonstration.</p>`,
     after(r, render) {
       r.addEventListener("click", (e) => {

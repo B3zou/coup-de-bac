@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-const site = process.env.FICHE_TEST_URL || "http://127.0.0.1:8000";
 const lien = (page, name) => page.getByRole("link", { name, exact: true });
 const bouton = (page, name) => page.getByRole("button", { name, exact: true });
 
-async function ouvrirFiche(page) {
-  await page.goto(site);
+async function ouvrirFiche(page, url = "/") {
+  await page.goto(url);
   await page.locator('.hero [data-door="aider"]').click();
   await bouton(page, "Continuer").click();
   await bouton(page, "Continuer").click();
@@ -21,9 +21,7 @@ test("Étant donné la fiche de Jacqueline, quand le référent vérifie et corr
 }) => {
   await ouvrirFiche(page);
   const pdf = lien(page, "Imprimer une fiche vierge");
-  const fichier = await page.request.get(
-    new URL(await pdf.getAttribute("href"), site).href,
-  );
+  const fichier = await page.request.get(await pdf.getAttribute("href"));
   expect((await fichier.body()).subarray(0, 5).toString()).toBe("%PDF-");
   await bouton(page, "Essayer avec une fiche d'exemple").click();
   await expect(page.getByText("QR code lu : fiche n° 0042")).toBeVisible();
@@ -70,4 +68,29 @@ test("Étant donné une fiche reconnue, quand l’OCR est indisponible, alors le
   await expect(page.locator("#i-prenom")).toHaveValue("");
   await bouton(page, "Créer son compte").click();
   await expect(page.locator("#i-nom")).toBeFocused();
+});
+
+test("Étant donné la démo ouverte en fichier local hors ligne, quand le référent choisit l’exemple, alors il peut remplir la fiche identifiée", async ({
+  page,
+  context,
+}) => {
+  await ouvrirFiche(page, pathToFileURL(resolve("index.html")).href);
+  await context.setOffline(true);
+  await bouton(page, "Essayer avec une fiche d'exemple").click();
+  await expect(page.getByText("QR code lu : fiche n° 0042")).toBeVisible();
+  await expect(page.locator("#i-nom")).toBeVisible();
+});
+
+test("Étant donné un compte aidé, quand il ouvre une ancre du référent, alors il retrouve son propre accueil", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator('.hero [data-door="besoin"]').click();
+  await bouton(page, "Continuer").click();
+  await bouton(page, "Continuer").click();
+  await lien(page, "Mon compte").click();
+  for (const route of ["sans-tel", "lecture", "fiche", "inscrit"]) {
+    await page.goto("/#" + route);
+    await expect(page).toHaveURL(/#accueil$/);
+  }
 });

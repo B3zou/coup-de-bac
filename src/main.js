@@ -2,7 +2,9 @@ import "./styles/base.css";
 import "./styles/landing.css";
 import "./styles/parcours.css";
 import "./styles/creneau.css";
+import "./styles/fiche.css";
 import "./styles/theme.css";
+import { resetPaperForm } from "./views/fiche.js";
 import personnages from "./illustrations/personnages.svg";
 import { $, vue } from "./dom.js";
 import { S, save, resetSession, HOME } from "./model/session.js";
@@ -35,6 +37,7 @@ document.querySelectorAll("[data-door]").forEach((b) =>
     if (S.created) {
       resetSession();
       resetPassword();
+      resetPaperForm();
     }
     S.role = role;
     save();
@@ -48,6 +51,7 @@ $(".skip").addEventListener("click", (e) => {
 $("#reset").addEventListener("click", () => {
   resetSession();
   resetPassword();
+  resetPaperForm();
   location.hash = "";
 });
 render();

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --loader:.html=text --loader:.svg=text --outfile=assets/app.js",
+    "build": "esbuild src/main.js --bundle --loader:.html=text --loader:.svg=text --loader:.jpg=dataurl --outfile=assets/app.js",
     "dev": "bun run build --servedir=. --serve=127.0.0.1:8000",
     "test": "bun run build && playwright test"
   },
