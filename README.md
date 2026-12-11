@@ -1,9 +1,5 @@
 # Coup de Bac
 
-Salut les relous. Oui, vous. Ceux qui ont dit « une appli pour sortir les poubelles ? Sérieux ? » à la machine à café.
-
-Eh bien sérieux. La voici, et elle marche mieux que vos excuses du lundi matin.
-
 ## C'est quoi, au juste ?
 
 Une appli d'entraide entre voisins. Un voisin sort et rentre les poubelles des personnes âgées ou à mobilité réduite. Simple, utile, gratuit. Rien à voir avec votre dernier projet « disruptif » que personne n'a compris.
