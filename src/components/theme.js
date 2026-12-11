@@ -73,7 +73,9 @@ export function initTheme() {
     const t = grab.now;
     grab = null;
     sw.classList.remove("drag");
-    if (dragged) e.type === "pointerup" ? setTheme(t > 0.5) : sync();
+    if (!dragged) return;
+    if (e.type === "pointerup") setTheme(t > 0.5);
+    else sync();
   };
   sw.addEventListener("pointerup", drop);
   sw.addEventListener("pointercancel", drop);

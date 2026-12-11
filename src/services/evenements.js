@@ -6,6 +6,7 @@ const ENDPOINT = "";
 const sid = Math.random().toString(36).slice(2, 10);
 const utm = location.search;
 export function send(ev) {
+  if (!ENDPOINT) return;
   const data = {
     ...ev,
     session: sid,
@@ -13,7 +14,6 @@ export function send(ev) {
     ref: document.referrer || "",
     utm,
   };
-  if (!ENDPOINT) return;
   try {
     const b = new Blob([JSON.stringify(data)], { type: "application/json" });
     if (!(navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, b)))
@@ -23,5 +23,7 @@ export function send(ev) {
         body: JSON.stringify(data),
         keepalive: true,
       }).catch(() => {});
-  } catch (e) {}
+  } catch {
+    // La collecte facultative ne doit pas interrompre le parcours.
+  }
 }

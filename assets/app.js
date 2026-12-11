@@ -29,7 +29,6 @@
     ville: "",
     etage: "",
     created: false,
-    draft: null,
     slot: null,
     req: "aucune",
     h: {
@@ -44,12 +43,12 @@
   try {
     const v = JSON.parse(sessionStorage.getItem(KEY));
     if (v && v.h) S = { ...blank(), ...v };
-  } catch (e) {
+  } catch {
   }
   var save = () => {
     try {
       sessionStorage.setItem(KEY, JSON.stringify(S));
-    } catch (e) {
+    } catch {
     }
   };
   var SAMPLE = {
@@ -137,6 +136,7 @@
   var sid = Math.random().toString(36).slice(2, 10);
   var utm = location.search;
   function send(ev) {
+    if (!ENDPOINT) return;
     const data = {
       ...ev,
       session: sid,
@@ -144,7 +144,6 @@
       ref: document.referrer || "",
       utm
     };
-    if (!ENDPOINT) return;
     try {
       const b = new Blob([JSON.stringify(data)], { type: "application/json" });
       if (!(navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, b)))
@@ -155,7 +154,7 @@
           keepalive: true
         }).catch(() => {
         });
-    } catch (e) {
+    } catch {
     }
   }
 
@@ -439,6 +438,122 @@
     <div class="actions"><a class="btn p wide" href="#accueil" id="home">Retour \xE0 l'accueil</a></div>`;
   }
 
+  // src/components/animation-bac.js
+  function initBinAnimation(scene, calm) {
+    const get = (id) => scene.querySelector("#" + id);
+    const lidAt = (a) => `translate(102px,30px) rotate(${a}deg) translate(-102px,-30px)`;
+    const elfAt = (y, k) => `translate(54px,30px) translateY(${y}px) scale(${k}) translate(-54px,-30px)`;
+    const armAt = (a) => `translate(590px,560px) rotate(${a}deg) translate(-590px,-560px)`;
+    const frames = (f, list) => list.map(([offset, ...v]) => ({
+      offset,
+      transform: f(...v),
+      easing: "ease-in-out"
+    }));
+    let taps = 0, tapTimer, busy = false;
+    const hit = get("hit");
+    const onTap = () => {
+      if (busy) return;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => {
+        taps = 0;
+      }, 600);
+      if (++taps < 3) {
+        if (!calm.matches)
+          get("lid").animate(
+            frames(lidAt, [
+              [0, 0],
+              [0.4, 5],
+              [1, 0]
+            ]),
+            180
+          );
+        return;
+      }
+      taps = 0;
+      busy = true;
+      const elf = get("elf"), T = { duration: 4200 };
+      elf.setAttribute("visibility", "visible");
+      const end = () => {
+        elf.setAttribute("visibility", "hidden");
+        busy = false;
+      };
+      if (calm.matches) {
+        const still = { duration: 2600 };
+        get("lid").animate(
+          [{ transform: lidAt(78) }, { transform: lidAt(78) }],
+          still
+        );
+        elf.animate(
+          [{ transform: elfAt(-5, 0.65) }, { transform: elfAt(-5, 0.65) }],
+          still
+        ).onfinish = end;
+        return;
+      }
+      get("lid").animate(
+        frames(lidAt, [
+          [0, 0],
+          [0.04, 9],
+          [0.08, 1],
+          [0.12, 11],
+          [0.16, 3],
+          [0.24, 88],
+          [0.29, 76],
+          [0.84, 78],
+          [0.91, 0],
+          [0.94, 5],
+          [0.97, 0],
+          [1, 0]
+        ]),
+        T
+      );
+      elf.animate(
+        frames(elfAt, [
+          [0, 112, 0.56],
+          [0.17, 112, 0.56],
+          [0.22, 36, 0.58],
+          [0.28, -10, 0.68],
+          [0.34, -5, 0.65],
+          [0.72, -5, 0.65],
+          [0.75, -8, 0.66],
+          [0.8, 24, 0.58],
+          [0.87, 112, 0.56],
+          [1, 112, 0.56]
+        ]),
+        T
+      ).onfinish = end;
+      get("arm").animate(
+        frames(armAt, [
+          [0, 0],
+          [0.34, 0],
+          [0.4, 4],
+          [0.46, -14],
+          [0.52, 4],
+          [0.58, -14],
+          [0.64, 4],
+          [0.7, 0],
+          [1, 0]
+        ]),
+        T
+      );
+      get("eyes").animate(
+        [
+          { opacity: 1, offset: 0 },
+          { opacity: 1, offset: 0.5 },
+          { opacity: 0, offset: 0.505 },
+          { opacity: 0, offset: 0.53 },
+          { opacity: 1, offset: 0.535 },
+          { opacity: 1, offset: 1 }
+        ],
+        T
+      );
+    };
+    hit.addEventListener("click", onTap);
+    return () => {
+      clearTimeout(tapTimer);
+      hit.removeEventListener("click", onTap);
+    };
+  }
+
   // src/components/scene-creneau.html
   var scene_creneau_default = `<div class="scene">
   <div class="disc"></div>
@@ -500,7 +615,7 @@
       t: "Choisir un moment",
       h: `${top(1, 2, "accueil")}
     <div class="cren" id="cren">
-    <div id="sc-slot"></div>
+    ${scene_creneau_default}
     <h1 tabindex="-1" id="titre">Quand voulez-vous de l'aide ?</h1>
     <div id="track" role="group" aria-labelledby="titre">
       ${D.map(
@@ -520,7 +635,6 @@
     <p class="hint2">Faites glisser les jours, puis touchez Matin ou Apr\xE8s-midi.</p>
     </div>`,
       after(r) {
-        $("#sc-slot", r).outerHTML = scene_creneau_default;
         const g = (id) => document.getElementById(id), wrap = g("cren");
         const track = $("#track", r), cards = [...track.children], calm = matchMedia("(prefers-reduced-motion: reduce)");
         const lines = [...g("srecap").children], changed = /* @__PURE__ */ new Set();
@@ -715,118 +829,13 @@
           done = true;
           paint();
           S.slot = label();
-          S.draft = S.slot;
           S.req = "envoi";
           save();
           leave = setTimeout(() => {
             location.hash = "envoi";
           }, 1300);
         };
-        const lidAt = (a) => `translate(102px,30px) rotate(${a}deg) translate(-102px,-30px)`;
-        const elfAt = (y, k) => `translate(54px,30px) translateY(${y}px) scale(${k}) translate(-54px,-30px)`;
-        const armAt = (a) => `translate(590px,560px) rotate(${a}deg) translate(-590px,-560px)`;
-        const frames = (f, list) => list.map(([offset, ...v]) => ({
-          offset,
-          transform: f(...v),
-          easing: "ease-in-out"
-        }));
-        let taps = 0, tapTimer, busy = false;
-        g("hit").addEventListener("click", () => {
-          if (busy) return;
-          clearTimeout(tapTimer);
-          tapTimer = setTimeout(() => {
-            taps = 0;
-          }, 600);
-          if (++taps < 3) {
-            if (!calm.matches)
-              g("lid").animate(
-                frames(lidAt, [
-                  [0, 0],
-                  [0.4, 5],
-                  [1, 0]
-                ]),
-                180
-              );
-            return;
-          }
-          taps = 0;
-          busy = true;
-          const elf = g("elf"), T = { duration: 4200 };
-          elf.setAttribute("visibility", "visible");
-          const end = () => {
-            elf.setAttribute("visibility", "hidden");
-            busy = false;
-          };
-          if (calm.matches) {
-            const still = { duration: 2600 };
-            g("lid").animate(
-              [{ transform: lidAt(78) }, { transform: lidAt(78) }],
-              still
-            );
-            elf.animate(
-              [{ transform: elfAt(-5, 0.65) }, { transform: elfAt(-5, 0.65) }],
-              still
-            ).onfinish = end;
-            return;
-          }
-          g("lid").animate(
-            frames(lidAt, [
-              [0, 0],
-              [0.04, 9],
-              [0.08, 1],
-              [0.12, 11],
-              [0.16, 3],
-              [0.24, 88],
-              [0.29, 76],
-              [0.84, 78],
-              [0.91, 0],
-              [0.94, 5],
-              [0.97, 0],
-              [1, 0]
-            ]),
-            T
-          );
-          elf.animate(
-            frames(elfAt, [
-              [0, 112, 0.56],
-              [0.17, 112, 0.56],
-              [0.22, 36, 0.58],
-              [0.28, -10, 0.68],
-              [0.34, -5, 0.65],
-              [0.72, -5, 0.65],
-              [0.75, -8, 0.66],
-              [0.8, 24, 0.58],
-              [0.87, 112, 0.56],
-              [1, 112, 0.56]
-            ]),
-            T
-          ).onfinish = end;
-          g("arm").animate(
-            frames(armAt, [
-              [0, 0],
-              [0.34, 0],
-              [0.4, 4],
-              [0.46, -14],
-              [0.52, 4],
-              [0.58, -14],
-              [0.64, 4],
-              [0.7, 0],
-              [1, 0]
-            ]),
-            T
-          );
-          g("eyes").animate(
-            [
-              { opacity: 1, offset: 0 },
-              { opacity: 1, offset: 0.5 },
-              { opacity: 0, offset: 0.505 },
-              { opacity: 0, offset: 0.53 },
-              { opacity: 1, offset: 0.535 },
-              { opacity: 1, offset: 1 }
-            ],
-            T
-          );
-        });
+        const stopBinAnimation = initBinAnimation(wrap, calm);
         const ro = new ResizeObserver(() => {
           go(target, false);
           onScroll();
@@ -841,7 +850,7 @@
           clearTimeout(t2);
           clearTimeout(leave);
           clearTimeout(markTimer);
-          clearTimeout(tapTimer);
+          stopBinAnimation();
         };
       }
     };
@@ -1002,6 +1011,11 @@
   var accTimer;
   var cleanup = null;
   var prev = "";
+  function confirmPendingRequest() {
+    S.req = "confirmee";
+    save();
+    send({ type: "acceptation_simulee", creneau: S.slot });
+  }
   function render(focusSel) {
     clearTimeout(accTimer);
     if (cleanup) {
@@ -1011,14 +1025,10 @@
     if (S.req === "attente" && S.acceptAt) {
       const wait = S.acceptAt - Date.now();
       if (wait <= 0) {
-        S.req = "confirmee";
-        save();
-        send({ type: "acceptation_simulee", creneau: S.slot });
+        confirmPendingRequest();
       } else
         accTimer = setTimeout(() => {
-          S.req = "confirmee";
-          save();
-          send({ type: "acceptation_simulee", creneau: S.slot });
+          confirmPendingRequest();
           const h2 = location.hash.slice(1);
           if (h2 === "attente") location.hash = "confirmee";
           else if (h2 === "accueil") render();
@@ -1034,20 +1044,18 @@
       prev = h;
       return;
     }
-    if (h !== prev) resetCancel();
+    if (h !== prev) {
+      resetCancel();
+      if (h === "accueil" && S.req === "annulee") {
+        S.req = "aucune";
+        S.slot = null;
+        save();
+      }
+    }
     const res = v();
     if (typeof res === "string") {
       location.replace("#" + res);
       return;
-    }
-    if (h !== prev) {
-      if (h === "accueil" && S.req === "annulee") {
-        S.req = "aucune";
-        S.slot = null;
-        S.draft = null;
-        save();
-        return render();
-      }
     }
     vue.innerHTML = "<div>" + res.h + "</div>";
     document.title = res.t + " \xB7 Coup de Bac";
@@ -1127,7 +1135,9 @@
       const t = grab.now;
       grab = null;
       sw.classList.remove("drag");
-      if (dragged) e.type === "pointerup" ? setTheme(t > 0.5) : sync();
+      if (!dragged) return;
+      if (e.type === "pointerup") setTheme(t > 0.5);
+      else sync();
     };
     sw.addEventListener("pointerup", drop);
     sw.addEventListener("pointercancel", drop);

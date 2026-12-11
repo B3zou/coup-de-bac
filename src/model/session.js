@@ -12,7 +12,6 @@ const blank = () => ({
   ville: "",
   etage: "",
   created: false,
-  draft: null,
   slot: null,
   req: "aucune",
   h: {
@@ -27,11 +26,15 @@ export let S = blank();
 try {
   const v = JSON.parse(sessionStorage.getItem(KEY));
   if (v && v.h) S = { ...blank(), ...v };
-} catch (e) {}
+} catch {
+  // Une session illisible laisse le profil initial en mémoire.
+}
 export const save = () => {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(S));
-  } catch (e) {}
+  } catch {
+    // La démo reste utilisable si le stockage est indisponible.
+  }
 };
 
 /* Profils d'exemple pour remplir les formulaires de la démo */

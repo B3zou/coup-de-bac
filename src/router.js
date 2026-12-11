@@ -22,6 +22,12 @@ const routes = {
 let accTimer,
   cleanup = null,
   prev = "";
+function confirmPendingRequest() {
+  S.req = "confirmee";
+  save();
+  send({ type: "acceptation_simulee", creneau: S.slot });
+}
+
 export function render(focusSel) {
   clearTimeout(accTimer);
   if (cleanup) {
@@ -31,14 +37,10 @@ export function render(focusSel) {
   if (S.req === "attente" && S.acceptAt) {
     const wait = S.acceptAt - Date.now();
     if (wait <= 0) {
-      S.req = "confirmee";
-      save();
-      send({ type: "acceptation_simulee", creneau: S.slot });
+      confirmPendingRequest();
     } else
       accTimer = setTimeout(() => {
-        S.req = "confirmee";
-        save();
-        send({ type: "acceptation_simulee", creneau: S.slot });
+        confirmPendingRequest();
         const h = location.hash.slice(1);
         if (h === "attente") location.hash = "confirmee";
         else if (h === "accueil") render();
@@ -55,20 +57,18 @@ export function render(focusSel) {
     prev = h;
     return;
   }
-  if (h !== prev) resetCancel();
+  if (h !== prev) {
+    resetCancel();
+    if (h === "accueil" && S.req === "annulee") {
+      S.req = "aucune";
+      S.slot = null;
+      save();
+    }
+  }
   const res = v();
   if (typeof res === "string") {
     location.replace("#" + res);
     return;
-  }
-  if (h !== prev) {
-    if (h === "accueil" && S.req === "annulee") {
-      S.req = "aucune";
-      S.slot = null;
-      S.draft = null;
-      save();
-      return render();
-    }
   }
   vue.innerHTML = "<div>" + res.h + "</div>";
   document.title = res.t + " · Coup de Bac";
