@@ -722,10 +722,11 @@
             hh
           );
           g("note").querySelector("span").textContent = `${cap(fmt(d, { weekday: "short", day: "numeric", month: "short" }))}, ${s.say}`;
-          $("#prev", r).disabled = cur === 0;
-          $("#next", r).disabled = cur === D.length - 1;
+          $("#prev", r).disabled = done || cur === 0;
+          $("#next", r).disabled = done || cur === D.length - 1;
         };
         const onScroll = () => {
+          if (done) return;
           const x = track.scrollLeft / step();
           cards.forEach((c, i) => {
             const p = Math.max(0, 1 - Math.abs(i - x));
@@ -827,6 +828,8 @@
           if (done) return;
           go(cur, false);
           done = true;
+          track.inert = true;
+          $("#go", r).disabled = true;
           paint();
           S.slot = label();
           S.req = "envoi";

@@ -979,6 +979,9 @@ fieldset.roles legend {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+.c-ok #track {
+  overflow: hidden;
+}
 #track::-webkit-scrollbar {
   display: none;
 }
