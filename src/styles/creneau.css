@@ -1,0 +1,358 @@
+.cren {
+  --w: clamp(104px, 29.5vw, 132px);
+  --gap: 8px;
+  --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.cren h1 {
+  text-align: center;
+}
+.recap {
+  text-align: center;
+  color: var(--soft);
+  margin: 0 0 14px;
+  min-height: 3.2em;
+}
+.recap strong {
+  color: var(--ink);
+}
+#track {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  height: 304px;
+  margin: 0 calc(-1 * max(5vw, 18px));
+  padding: 0 calc(50% - var(--w) / 2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.c-ok #track {
+  overflow: hidden;
+}
+#track::-webkit-scrollbar {
+  display: none;
+}
+.cday {
+  --p: 0;
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: calc(272px + 28px * var(--p));
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--bg) calc(100% * var(--p)), var(--card));
+}
+.cday::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--pri);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.cday.on::after {
+  opacity: 1;
+}
+.cday .date {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 4px;
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--soft);
+}
+.cday .date b {
+  font:
+    800 30px/1.1 "Plus Jakarta Sans",
+    sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.slots {
+  position: relative;
+  flex: none;
+  height: 196px;
+  margin: 0 8px 8px;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+.pick {
+  position: absolute;
+  inset: 0 0 50%;
+  border-radius: 16px;
+  background: var(--y);
+  opacity: 0;
+  transition:
+    transform 0.38s var(--ease),
+    opacity 0.2s;
+}
+.on .pick {
+  opacity: 1;
+}
+#track {
+  cursor: grab;
+}
+#track.grab {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.hpm .pick {
+  transform: translateY(100%);
+}
+.cslot {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
+  color: var(--soft);
+  transition: color 0.25s;
+}
+.cslot svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cslot strong {
+  font-size: clamp(15px, 4.3vw, 17px);
+  white-space: nowrap;
+}
+.cslot span {
+  font-size: clamp(14px, 3.8vw, 15px);
+  white-space: nowrap;
+}
+.on .cslot {
+  color: var(--ink);
+}
+.on .cslot[aria-pressed="true"] {
+  color: #14213d;
+}
+.cslot:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.cslot[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.cslot[aria-disabled="true"] svg {
+  opacity: 0.45;
+}
+.cslot[aria-disabled="true"] strong {
+  font-weight: 400;
+  text-decoration: line-through;
+}
+.cnav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.arr {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 2px var(--line);
+  transition:
+    box-shadow 0.2s,
+    opacity 0.25s;
+}
+.arr:hover {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.arr:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+.arr svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#go {
+  flex: 0 1 240px;
+  height: 56px;
+  border: 0;
+  border-radius: 999px;
+  font:
+    700 18px "Atkinson Hyperlegible",
+    sans-serif;
+  background: var(--pri);
+  color: var(--onpri);
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(20, 33, 61, 0.22);
+}
+.arr:focus-visible,
+#go:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.hint2 {
+  text-align: center;
+  color: var(--soft);
+  font-size: 16px;
+  margin: 16px 0 0;
+}
+@media (min-width: 640px) {
+  #track {
+    -webkit-mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000);
+    mask: linear-gradient(90deg, #0000, #000 14%, #000 86%, #0000);
+  }
+}
+
+/* Scène du slider « Choix du créneau » : soleil qui suit le moment, bac et lutin caché */
+.cren {
+  --sun: light-dark(#fdf1cd, #54496b);
+  --mark: light-dark(#f7c948, #8a7230);
+}
+.scene {
+  position: relative;
+  margin: 0 0 18px;
+  height: clamp(150px, 25vh, 220px);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--sky);
+  transition: background 0.6s;
+}
+.c-pm .scene {
+  background: var(--sun);
+}
+.scene svg {
+  overflow: visible;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.disc {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: #f7c948;
+  opacity: 0.55;
+  top: calc(100% - 93px);
+  right: 34px;
+  transition:
+    top 0.9s var(--ease),
+    right 0.9s var(--ease);
+}
+.c-pm .disc {
+  top: -22px;
+  right: -24px;
+}
+.c-ok .disc {
+  top: calc(100% - 93px);
+  right: 70px;
+}
+#bac {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#srecap {
+  position: absolute;
+  left: 51%;
+  top: clamp(12px, 3vh, 26px);
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  transition: opacity 0.25s;
+}
+#srecap > * {
+  width: fit-content;
+  background: linear-gradient(
+      transparent 60%,
+      var(--mark) 60% 94%,
+      transparent 94%
+    )
+    0 0/0% 100% no-repeat;
+}
+#srecap b {
+  display: block;
+  font:
+    800 clamp(23px, 6.6vw, 30px)/1.2 "Plus Jakarta Sans",
+    "Atkinson Hyperlegible",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+#srecap span {
+  display: block;
+  white-space: nowrap;
+}
+.c-ok #srecap {
+  opacity: 0;
+}
+.snote {
+  visibility: hidden;
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 10px 16px 10px 10px;
+  font-size: 15px;
+  line-height: 1.3;
+  box-shadow: 0 6px 18px rgb(20 33 61/0.14);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--ease);
+}
+.c-ok .snote {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.snote svg {
+  position: static;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.snote b {
+  display: block;
+  font-size: 16px;
+}
+.snote span {
+  color: var(--soft);
+}
