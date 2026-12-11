@@ -4,9 +4,11 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/main.js --bundle --loader:.html=text --loader:.svg=text --outfile=assets/app.js",
-    "dev": "bun run build --servedir=. --serve=127.0.0.1:8000"
+    "dev": "bun run build --servedir=. --serve=127.0.0.1:8000",
+    "test": "bun run build && playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "esbuild": "^0.28.2"
   },
   "packageManager": "bun@1.4.2"

@@ -18,6 +18,12 @@ Une appli d'entraide entre voisins. Un voisin sort et rentre les poubelles des p
 
 Ouvrez `index.html` directement pour tester la version du dépôt. Pour développer, lancez `bun install --frozen-lockfile` puis `bun run dev` et ouvrez http://127.0.0.1:8000. Après une modification des sources, `bun run build` régénère les fichiers à versionner dans `assets/`.
 
+### Lancer les tests
+
+Après `bun install --frozen-lockfile`, installez Chromium avec `bunx playwright install chromium`, puis lancez `bun run test`. La commande recompile le site et ouvre son véritable point d’entrée dans Chromium, en format ordinateur et en émulation tactile Pixel 7. Sous Linux, `bunx playwright install --with-deps chromium` installe aussi les bibliothèques système requises.
+
+Les scénarios dans `tests/parcours.spec.js` explicitent la situation initiale, l’action et le résultat attendu (« Étant donné / Quand / Alors »). Le test tactile enregistre une capture du sélecteur dans `test-results/`.
+
 ### Architecture
 
 Le parcours suit le patron **contrôleur frontal**. À chaque changement d’ancre, `src/router.js` choisit la vue, applique sa redirection éventuelle, affiche son contenu et place le focus. Une vue peut renvoyer une fonction de nettoyage pour arrêter ses minuteries et ses écouteurs à la sortie de l’écran.
