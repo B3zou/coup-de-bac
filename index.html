@@ -370,6 +370,18 @@ fieldset.roles legend{font:700 22px/1.2 "Plus Jakarta Sans",sans-serif;margin-bo
 .lsteps .bad{color:var(--bad)}.lsteps .bad .dot{border-color:var(--bad)}
 .lsteps .bar{grid-column:2;height:6px;border-radius:99px;background:var(--line);overflow:hidden;display:none}.lsteps .run .bar{display:block}.lsteps .bar i{display:block;height:100%;width:0;background:var(--y);transition:width .3s}
 .card.ref{margin-top:22px}
+.seg{border:0;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.seg legend{font-weight:700;margin-bottom:8px;padding:0}
+.seg label,.accord{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border:2px solid var(--line);border-radius:16px;background:var(--bg);cursor:pointer;font-weight:600}
+.seg input,.accord input,.jours .cb{width:28px;height:28px;accent-color:var(--pri);margin:0;flex:none}
+.jours{border:0;margin:14px 0 0;padding:0;overflow-x:auto}
+.jours legend{font-weight:700;margin-bottom:8px;padding:0}
+.jours table{border-collapse:collapse;width:100%;min-width:340px}
+.jours th{font-weight:700;font-size:15px;padding:6px 2px;text-align:center}
+.jours tbody th{text-align:left;white-space:nowrap;padding-right:8px;font-weight:600}
+.jours td{text-align:center;padding:8px 2px}
+.accord{margin-top:22px;padding:12px 16px;align-items:flex-start;line-height:1.4}
+
 .refs{display:grid;gap:10px;margin-top:14px}
 .refs .req-c{margin-top:0}
 .cam{position:relative;border-radius:24px;overflow:hidden;background:#0e1526;aspect-ratio:3/4;max-height:62vh;margin:0 auto;width:100%}
@@ -474,57 +486,188 @@ let SHOT = null, FICHE = null, LAST = null, ocrWorker = null, ocrProg = () => {}
 const LOCAL = location.protocol === "file:";
 const need3p = (src, ok) => ok() ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); });
 const loadImg = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+/* le QR code de la fiche contient « …/inscription/CDB-4821 » */
+const QR_RE = /CDB-(?:FICHE-)?(\d{2,})/i;
 function findQR(img){
-  for(const max of [1400, 900, 2200]){
-    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
-    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-    const x = c.getContext("2d", {willReadFrequently:true}); x.drawImage(img, 0, 0, c.width, c.height);
+  const NW = img.naturalWidth, NH = img.naturalHeight;
+  const tries = [[0, 0, 1, 1, 1400], [0, 0, 1, 1, 2200], [0, 0, 1, 1, 1e5], [.4, 0, .6, .45, 1e5], [0, 0, .6, .45, 1e5], [0, .3, 1, .4, 1e5]];
+  for(const [fx, fy, fw, fh, max] of tries){
+    const sw = NW * fw, sh = NH * fh, k = Math.min(1, max / Math.max(sw, sh)), c = document.createElement("canvas");
+    c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+    const x = c.getContext("2d", {willReadFrequently:true}); x.drawImage(img, NW * fx, NH * fy, sw, sh, 0, 0, c.width, c.height);
     const q = window.jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, {inversionAttempts:"attemptBoth"});
-    if(q && q.data) return q.data.trim();
+    if(q && q.data && QR_RE.test(q.data)) return q.data.trim();
   }
   return null;
 }
-async function ocr(img, onProgress){
+async function getWorker(){
   await need3p("vendor/tesseract/tesseract.min.js", () => window.Tesseract);
-  ocrProg = onProgress;
   if(!ocrWorker){
     const cdn = "https://cdn.jsdelivr.net/npm/";
     ocrWorker = await Tesseract.createWorker("fra", 1, LOCAL ? {
-      workerPath: cdn + "tesseract.js@5.1.1/dist/worker.min.js", corePath: cdn + "tesseract.js-core@5.1.1", langPath: cdn + "@tesseract.js-data/fra/4.0.0_best_int",
-      logger: m => m.status === "recognizing text" && ocrProg(m.progress)
+      workerPath: cdn + "tesseract.js@5.1.1/dist/worker.min.js", corePath: cdn + "tesseract.js-core@5.1.1", langPath: cdn + "@tesseract.js-data/fra/4.0.0_best_int"
     } : {
       workerPath: new URL("vendor/tesseract/ocr-worker.js", location.href).href, corePath: new URL("vendor/tesseract/core", location.href).href,
-      langPath: new URL("vendor/tesseract/lang", location.href).href, workerBlobURL: false, cacheMethod: "none",
-      logger: m => m.status === "recognizing text" && ocrProg(m.progress)
+      langPath: new URL("vendor/tesseract/lang", location.href).href, workerBlobURL: false, cacheMethod: "none"
     });
   }
-  ocrProg = onProgress;
-  const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
-  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-  const x = c.getContext("2d"); x.filter = "grayscale(1) contrast(1.4)"; x.drawImage(img, 0, 0, c.width, c.height);
-  const {data} = await ocrWorker.recognize(c);
-  onProgress(1);
-  return data.text || "";
+  return ocrWorker;
 }
-/* Les libellés imprimés servent de repères : « NOM : MOREAU » */
-function parseFiche(text){
-  const rules = {prenom:/^PR[ÉEe]N[O0]M/i, nom:/^N[O0]M\b/i, rue:/^ADRESSE/i, comp:/^C[O0]MPL/i, cp:/^C[O0]DE\s*P[O0]STAL/i, ville:/^VILLE/i, etage:/^[ÉE]TAGE/i, tel:/^T[ÉE]L[ÉE]PH/i};
+/* Lecture de la fiche « Votre fiche d'inscription » : les libellés imprimés servent de repères */
+async function readForm(img, worker, onProgress){
+  const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const x = c.getContext("2d", {willReadFrequently:true}); x.filter = "grayscale(1) contrast(1.4)"; x.drawImage(img, 0, 0, c.width, c.height);
+  await worker.setParameters({tessedit_pageseg_mode:"3"});
+  const {data} = await worker.recognize(c, {}, {blocks:true, text:true});
+  onProgress && onProgress(.45);
+  const W = [];
+  for(const bl of data.blocks || []) for(const pa of bl.paragraphs) for(const li of pa.lines) for(const w of li.words)
+    W.push({t:w.text.replace(/[^\p{L}\d'’-]/gu, ""), raw:w.text, c:w.confidence, x0:w.bbox.x0, y0:w.bbox.y0, x1:w.bbox.x1, y1:w.bbox.y1});
+  const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const find = (re, after) => W.filter(w => w.c > 40 && re.test(norm(w.t)) && (!after || w.y0 > after.y0 + 5));
+  const one = (re, after) => find(re, after)[0];
+  const printed = W.filter(w => w.c > 85);
+  const lh = (() => { const h = printed.map(w => w.y1 - w.y0).sort((a, b) => a - b); return h[Math.floor(h.length * .3)] || 16; })();
+  const R = Math.max(...printed.map(w => w.x1)) + lh;
+  const g = x.getImageData(0, 0, c.width, c.height).data, CW = c.width, CH = c.height;
+  const lum = (px, py) => { px = Math.round(px); py = Math.round(py); if(px < 0 || py < 0 || px >= CW || py >= CH) return 255; return g[(py * CW + px) * 4]; };
+  const A = {
+    vous: one(/^vous$/), nom: null, prenom: one(/^prenom$/), adresse: one(/^adresse/), code: one(/^code$/), ville: one(/^ville$/),
+    etage: one(/^etage$/), asc: one(/^ascenseur$/), telf: one(/^telephone$/), lun: one(/^lun$/), mar: one(/^mar$/), mer: one(/^mer$/),
+    jeu: one(/^jeu$/), ven: one(/^ven$/), sam: one(/^sam$/), dim: one(/^dim$/), ou: one(/^ou$/), conf: one(/^confiance$/),
+    date: one(/^date$/), sign: one(/^signature$/), accepte: one(/accepte$/)
+  };
+  A.nom = find(/^nom$/).find(w => !A.prenom || Math.abs(w.y0 - A.prenom.y0) < 3 * lh);
+  if(!A.nom && A.prenom && A.adresse) A.nom = {x0:A.adresse.x0, x1:A.adresse.x0 + 3 * lh, y0:A.prenom.y0, y1:A.prenom.y1};
+  A.nomc = A.conf && find(/^nom$/, A.conf)[0];
+  A.telc = A.conf && find(/^telephone$/, A.conf)[0];
+  const boxes = [];
+  const dark = (px, py) => lum(px, py) < 150;
+  /* suit un trait horizontal vers la droite en tolérant une légère pente, renvoie le dernier x atteint */
+  function follow(x0, y0, dir){
+    let yy = y0, xx = x0, miss = 0, last = x0;
+    while(xx > 0 && xx < CW && miss < lh * .8){
+      let hit = null; for(const d of [0, -1, 1, -2, 2, -3, 3]) if(dark(xx, yy + d)){ hit = yy + d; break; }
+      if(hit !== null){ yy = hit; last = xx; miss = 0; } else miss++;
+      xx += dir;
+    }
+    return {x:last, y:yy};
+  }
+  /* le cadre de saisie sous un libellé : bord du haut, bord du bas, et bords gauche/droite en suivant le trait */
+  function frame(a, next){
+    if(!a) return null;
+    const xa = a.x0 + lh, xb = a.x0 + 7 * lh;
+    const line = yy => { let n = 0, t = 0; for(let xx = xa; xx < xb; xx += 2){ t++; if(dark(xx, yy - 1) || dark(xx, yy) || dark(xx, yy + 1)) n++; } return n / t; };
+    let top = null, bot = null;
+    for(let yy = a.y1 + 2; yy < a.y1 + 3 * lh; yy++) if(line(yy) > .75){ top = yy; break; }
+    if(top === null) return null;
+    for(let yy = top + 1.5 * lh; yy < top + 6 * lh; yy++) if(line(yy) > .75){ bot = yy; break; }
+    if(bot === null) bot = top + 3.2 * lh;
+    const right = follow(xa + 2 * lh, top, 1), left = follow(xa + 2 * lh, top, -1);
+    let x1 = right.x; if(next && x1 > next.x0) x1 = next.x0 - lh;
+    const pad = .4 * lh;
+    return {x0:left.x + pad, y0:top + pad, x1:x1 - pad, y1:bot - pad};
+  }
+  const below = frame;
+  A.ou = W.find((w, i) => /^ou$/.test(norm(w.t)) && W[i + 2] && /voisin/.test(norm(W[i + 2].t))) || A.ou;
+  const Z = {
+    nom: below(A.nom, A.prenom), prenom: below(A.prenom), rue: below(A.adresse), cp: below(A.code, A.ville), ville: below(A.ville),
+    etage: below(A.etage, A.asc), tel: below(A.telf), bac: below(A.ou), confNom: below(A.nomc, A.telc), confTel: below(A.telc),
+    date: below(A.date, A.sign)
+  };
+  /* une case : on cherche le carré (son contour) autour du point prévu, puis on mesure l'encre à l'intérieur */
+  const half = 1.15 * lh;
+  function box(cx, cy, win){
+    let best = null;
+    for(let dy = -win; dy <= win; dy += 2) for(let dx = -win; dx <= win; dx += 2) for(const s of [.85, 1, 1.15]){
+      const h = half * s; let sum = 0, n = 0;
+      for(let t = -h * .7; t <= h * .7; t += h / 6){ sum += 255 - lum(cx+dx+t, cy+dy-h) + 255 - lum(cx+dx+t, cy+dy+h) + 255 - lum(cx+dx-h, cy+dy+t) + 255 - lum(cx+dx+h, cy+dy+t); n += 4; }
+      const sc = sum / n; if(!best || sc > best.sc) best = {sc, x:cx+dx, y:cy+dy, h};
+    }
+    let ink = 0, n = 0, paper = [];
+    for(let yy = -best.h * 1.6; yy <= best.h * 1.6; yy += best.h / 5) paper.push(lum(best.x + best.h * 1.6, best.y + yy), lum(best.x - best.h * 1.6, best.y + yy));
+    paper.sort((a, b) => a - b); const p = paper[Math.floor(paper.length * .7)];
+    for(let yy = -best.h * .62; yy <= best.h * .62; yy += best.h / 8) for(let xx = -best.h * .62; xx <= best.h * .62; xx += best.h / 8){ n++; if(lum(best.x + xx, best.y + yy) < p * .62) ink++; }
+    boxes.push({x:best.x, y:best.y, h:best.h, ink:ink / n, edge:best.sc});
+    return ink / n;
+  }
+  const days = ["lun","mar","mer","jeu","ven","sam","dim"], matin = [], aprem = [];
+  const head = days.map(d => A[d]).filter(Boolean);
+  if(head.length >= 4){
+    const hy = head.map(w => (w.y0 + w.y1) / 2).sort((a, b) => a - b)[Math.floor(head.length / 2)];
+    const xs = days.map((d, i) => A[d] ? (A[d].x0 + A[d].x1) / 2 : null);
+    for(let i = 0; i < 7; i++) if(xs[i] === null){ const j = xs.findIndex(v => v !== null), l = xs.length - 1 - [...xs].reverse().findIndex(v => v !== null); xs[i] = xs[j] + (xs[l] - xs[j]) * (i - j) / (l - j); }
+    days.forEach((d, i) => { matin[i] = box(xs[i], hy + 3.3 * lh, Math.round(1.2 * lh)) > .07; });
+    days.forEach((d, i) => { aprem[i] = box(xs[i], boxes[i].y + (boxes[i].y - hy), Math.round(1.2 * lh)) > .07; });
+  }
+  let asc = "";
+  if(A.asc && A.telf){
+    const y = A.asc.y1 + 2.1 * lh;
+    /* deux cases : Oui à gauche sous le libellé, Non après le mot « Oui » */
+    const oui = box(A.asc.x0 + 1.4 * lh, y, Math.round(1.4 * lh)), non = box(A.asc.x0 + (A.asc.x1 - A.asc.x0) * 1.3, y, Math.round(2 * lh));
+    asc = oui > .07 && oui > non * 1.5 ? "oui" : non > .07 && non > oui * 1.5 ? "non" : "";
+  }
+  const accord = A.accepte ? box(A.accepte.x0 - 2.2 * lh, A.accepte.y1 + .6 * lh, Math.round(1.6 * lh)) > .07 : false;
+  /* chaque champ manuscrit est relu seul, comme une ligne, depuis la photo en pleine résolution */
+  await worker.setParameters({tessedit_pageseg_mode:"7"});
+  const out = {}, keys = Object.keys(Z).filter(k => Z[k] && Z[k].x1 - Z[k].x0 > 2 * lh && Z[k].y1 - Z[k].y0 > lh * .8);
+  let done = 0;
+  for(const key of keys){
+    const z = Z[key], s0 = 1 / k, sw = (z.x1 - z.x0) * s0, sh = (z.y1 - z.y0) * s0;
+    const f = Math.min(3, 70 / sh), cc = document.createElement("canvas"), padp = 20;
+    cc.width = Math.round(sw * f) + 2 * padp; cc.height = Math.round(sh * f) + 2 * padp;
+    const xx = cc.getContext("2d", {willReadFrequently:true}); xx.fillStyle = "#fff"; xx.fillRect(0, 0, cc.width, cc.height);
+    xx.filter = "grayscale(1)"; xx.drawImage(img, z.x0 * s0, z.y0 * s0, sw, sh, padp, padp, sw * f, sh * f); xx.filter = "none";
+    const id = xx.getImageData(0, 0, cc.width, cc.height), q = id.data, hist = [];
+    for(let i = 0; i < q.length; i += 4) hist.push(q[i]);
+    hist.sort((a, b) => a - b); const paper = hist[Math.floor(hist.length * .6)], th = paper * .7;
+    for(let i = 0; i < q.length; i += 4){ const v = q[i] < th ? 0 : 255; q[i] = q[i+1] = q[i+2] = v; }
+    const CWc = cc.width, CHc = cc.height, maxRun = Math.max(60, sh * f * 1.6);
+    for(let y = 0; y < CHc; y++){ let st = -1; for(let x = 0; x <= CWc; x++){ const blk = x < CWc && q[(y * CWc + x) * 4] === 0; if(blk && st < 0) st = x; if(!blk && st >= 0){ if(x - st > maxRun) for(let i = st; i < x; i++){ const o = (y * CWc + i) * 4; q[o] = q[o+1] = q[o+2] = 255; } st = -1; } } }
+    for(let y = 0; y < CHc; y++) for(let x = 0; x < CWc; x++) if(x < padp + 8 || x > CWc - padp - 8){ const o = (y * CWc + x) * 4; q[o] = q[o+1] = q[o+2] = 255; }
+    /* on retire les poussières et les bouts de cadre (taches plates et longues) */
+    const lab = new Int32Array(CWc * CHc), st = [];
+    for(let p0 = 0; p0 < CWc * CHc; p0++){
+      if(lab[p0] || q[p0 * 4]) continue;
+      const pts = []; st.push(p0); lab[p0] = 1; let mnx = 1e9, mxx = 0, mny = 1e9, mxy = 0;
+      while(st.length){ const p = st.pop(); pts.push(p); const px = p % CWc, py = (p - px) / CWc;
+        mnx = Math.min(mnx, px); mxx = Math.max(mxx, px); mny = Math.min(mny, py); mxy = Math.max(mxy, py);
+        for(const n of [p - 1, p + 1, p - CWc, p + CWc, p - CWc - 1, p - CWc + 1, p + CWc - 1, p + CWc + 1]) if(n >= 0 && n < CWc * CHc && !lab[n] && !q[n * 4] && Math.abs((n % CWc) - px) <= 1){ lab[n] = 1; st.push(n); } }
+      const bw = mxx - mnx + 1, bh = mxy - mny + 1;
+      if(pts.length < 25 || (bh < 9 && bw > 25) || (bw < 9 && bh > sh * f * .9)) for(const p of pts){ q[p * 4] = q[p * 4 + 1] = q[p * 4 + 2] = 255; }
+    }
+    xx.putImageData(id, 0, 0);
+    const {data:d} = await worker.recognize(cc);
+    out[key] = (d.text || "").replace(/\s+/g, " ").trim();
+    onProgress && onProgress(.45 + .55 * ++done / keys.length);
+  }
+  await worker.setParameters({tessedit_pageseg_mode:"3"});
+  return {raw:out, matin, aprem, asc, accord, found:Object.values(A).filter(Boolean).length};
+}
+
+const joursTxt = j => j.map(v => ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"][+v.slice(1)] + (v[0] === "m" ? " matin" : " après-midi")).join(", ");
+/* Remise en forme de ce que l'écriture a donné */
+function cleanFiche(f){
   const small = new Set(["de","des","du","la","le","les","et","d","l","sur","en","aux","au"]);
   const title = s => s.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).split(" ").map((w, i) => i && small.has(w.toLowerCase()) ? w.toLowerCase() : w).join(" ");
-  const out = {};
-  for(const raw of text.split(/\n+/)){
-    const line = raw.trim().replace(/[|_]+/g, " ").replace(/\s{2,}/g, " ");
-    for(const [k, re] of Object.entries(rules)){
-      if(out[k] || !re.test(line)) continue;
-      let v = line.replace(re, "").replace(/^[^:;]*?[:;]\s*/, "").replace(/^[A-ZÉ ]*?\s*[:;]\s*/, "").trim();
-      if(k === "cp") v = (v.replace(/[Oo]/g, "0").match(/\d{5}/) || [""])[0];
-      else if(k === "tel"){ const d = v.replace(/[Oo]/g, "0").replace(/\D/g, ""); v = d.length === 10 ? d.replace(/(\d{2})(?=\d)/g, "$1 ") : ""; }
-      else if(k === "etage") v = /^r\.?d\.?c/i.test(v) ? "RDC" : v.replace(/[^\dA-Za-zÀ-ÿ ]/g, "").trim();
-      else v = title(v.replace(/[^\p{L}\d' -]/gu, "").trim());
-      out[k] = v;
-      break;
-    }
-  }
+  const txt = s => (s || "").replace(/[^\p{L}\d'’ -]/gu, " ").replace(/\s+/g, " ").trim();
+  const digits = s => (s || "").replace(/[OoDQ]/g, "0").replace(/[\\|lIi!\]\[VvTt]/g, "1").replace(/[L]/g, "4").replace(/[Ss]/g, "5").replace(/[Zz]/g, "2").replace(/[B]/g, "8").replace(/[Gb]/g, "6").replace(/[gq]/g, "9");
+  const r = f.raw || {}, out = {};
+  out.nom = title(txt(r.nom)); out.prenom = title(txt(r.prenom));
+  out.rue = title(txt((r.rue || "").replace(/^\s*[\\|)!lI\]]\s/, "1 ")));
+  out.cp = (digits(r.cp).match(/\d{5}/) || [""])[0];
+  out.ville = title(txt(r.ville));
+  out.etage = /^\s*r\.?d\.?c/i.test(r.etage || "") ? "RDC" : (digits((r.etage || "").replace(/[eé€]+.*$/i, "")).match(/\d{1,2}/) || [""])[0];
+  const tel = s => { const d = digits(s).replace(/\D/g, ""); return d.length === 10 ? d.replace(/(\d{2})(?=\d)/g, "$1 ") : d.length === 9 && /^[1-9]/.test(d) ? ("0" + d).replace(/(\d{2})(?=\d)/g, "$1 ") : d.length >= 8 ? d : ""; };
+  out.tel = tel(r.tel);
+  out.bac = txt(r.bac).replace(/^./, c => c.toUpperCase());
+  out.confNom = title(txt(r.confNom));
+  out.confTel = tel(r.confTel);
+  const dm = digits(r.date).match(/(\d{1,2})\D+(\d{1,2})\D+(\d{2,4})/);
+  out.date = dm ? `${dm[1].padStart(2, "0")}/${dm[2].padStart(2, "0")}/${dm[3].length === 2 ? "20" + dm[3] : dm[3]}` : "";
+  out.asc = f.asc || ""; out.accord = !!f.accord;
+  out.jours = [...(f.matin || []).map((v, i) => v ? "m" + i : ""), ...(f.aprem || []).map((v, i) => v ? "a" + i : "")].filter(Boolean);
   return out;
 }
 
@@ -899,7 +1042,7 @@ const V = {
       ${np ? "" : `<p class="empty">Aucune demande près de vous pour le moment.</p>`}
       <h2 class="list" id="mes">Mes demandes validées</h2>
       ${acc || `<p class="empty">Vous n'avez pas encore accepté de demande.</p>`}
-      ${(H.proteges || []).length ? `<h2 class="list">Voisins dont je suis référent</h2><div class="refs">${H.proteges.map(x => `<div class="req-c"><p class="n">${esc(x.prenom)} ${esc(x.nom)}</p><p class="soft">${esc(x.rue)}${x.etage ? " · " + esc(/^rdc$/i.test(x.etage) ? "rez-de-chaussée" : x.etage + "e étage") : ""} · ${esc(x.cp)} ${esc(x.ville)}</p><p class="soft">Fiche n° ${esc(x.fiche)}</p></div>`).join("")}</div>` : ""}
+      ${(H.proteges || []).length ? `<h2 class="list">Voisins dont je suis référent</h2><div class="refs">${H.proteges.map(x => `<div class="req-c"><p class="n">${esc(x.prenom)} ${esc(x.nom)}</p><p class="soft">${esc(x.rue)}${x.etage ? " · " + esc(/^rdc$/i.test(x.etage) ? "rez-de-chaussée" : x.etage + "e étage") : ""} · ${esc(x.cp)} ${esc(x.ville)}</p>${(x.jours || []).length ? `<p class="soft">Poubelles : ${esc(joursTxt(x.jours))}</p>` : ""}<p class="soft">Fiche n° ${esc(x.fiche)}</p></div>`).join("")}</div>` : ""}
       <p class="sample">Demandes d'exemple pour la démonstration.</p>`,
     after(r){
       r.addEventListener("click", e => {
@@ -934,7 +1077,7 @@ const V = {
         <button type="button" class="btn p wide" id="scan">Scanner le QR code de la fiche</button>
         <button type="button" class="btn s wide" id="demo">Essayer avec une fiche d'exemple</button>
       </div>
-      <p class="note">Prenez la fiche entière en photo, bien à plat et à la lumière. <a href="fiche/fiche-vierge.pdf" target="_blank" rel="noopener">Imprimer une fiche vierge</a></p>`,
+      <p class="note">Prenez la fiche entière en photo, bien à plat et à la lumière.</p>`,
     after(r){
       const inp = $("#photo", r);
       /* Caméra en direct quand le navigateur la permet ; sinon le sélecteur photo du téléphone, ouvert dans le même geste */
@@ -946,7 +1089,7 @@ const V = {
       inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; if(f){ SHOT = {blob:f, url:URL.createObjectURL(f)}; send({type:"fiche_photo", source:"appareil"}); location.hash = "lecture"; } });
       $("#demo", r).addEventListener("click", async e => {
         e.target.disabled = true; e.target.textContent = "Chargement de la fiche…";
-        try{ const b = await (await fetch("fiche/exemple-jacqueline.jpg")).blob(); SHOT = {blob:b, url:URL.createObjectURL(b)}; send({type:"fiche_photo", source:"exemple"}); location.hash = "lecture"; }
+        try{ const b = await (await fetch("fiche/exemple-fiche.jpg")).blob(); SHOT = {blob:b, url:URL.createObjectURL(b)}; send({type:"fiche_photo", source:"exemple"}); location.hash = "lecture"; }
         catch(err){ e.target.disabled = false; e.target.textContent = "Essayer avec une fiche d'exemple"; say("La fiche d'exemple n'a pas pu être chargée."); }
       });
     }};
@@ -990,11 +1133,11 @@ const V = {
           const scan = () => {
             if(!alive || busy) return;
             if(vid.videoWidth){
-              const k = Math.min(1, (pass++ % 2 ? 1280 : 720) / Math.max(vid.videoWidth, vid.videoHeight));
+              const k = Math.min(1, [720, 1280, 1e5][pass++ % 3] / Math.max(vid.videoWidth, vid.videoHeight));
               c.width = Math.round(vid.videoWidth * k); c.height = Math.round(vid.videoHeight * k);
               x.drawImage(vid, 0, 0, c.width, c.height);
               const q = window.jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, {inversionAttempts:"dontInvert"});
-              if(q && /^CDB-FICHE-\d+$/.test(q.data.trim())){ $("#cam", r).classList.add("hit"); msg.textContent = "QR code lu, photo prise"; setTimeout(() => grab(true), 350); return; }
+              if(q && QR_RE.test(q.data)){ $("#cam", r).classList.add("hit"); msg.textContent = "QR code lu, photo prise"; setTimeout(() => grab(true), 350); return; }
             }
             loop = setTimeout(scan, 220);
           };
@@ -1032,20 +1175,25 @@ const V = {
           await need3p("vendor/jsQR.js", () => window.jsQR);
           const code = findQR(img);
           if(!alive) return;
-          if(!code || !/^CDB-FICHE-\d+$/.test(code)){
+          if(!code){
             set(qrLi, "bad", "QR code introuvable");
             err.innerHTML = `<div class="ask" style="border-color:var(--line)"><p>Je ne trouve pas le QR code de la fiche.</p><p class="sub" style="margin:0">Reprenez la photo en cadrant toute la fiche, bien à plat.</p><a class="btn p wide" href="#sans-tel">Reprendre la photo</a></div>`;
             $("a", err).focus(); send({type:"fiche_qr_absent"}); return;
           }
-          const num = code.split("-").pop();
+          const num = "CDB-" + code.match(QR_RE)[1];
           set(qrLi, "ok", `QR code lu : fiche n° ${num}`);
           set(ocrLi, "run", "Lecture de l'écriture… 0 %");
           let data = {};
-          try{ data = parseFiche(await ocr(img, p => { if(alive){ ocrLi.children[1].textContent = `Lecture de l'écriture… ${Math.round(p*100)} %`; $("#ocr-bar", r).style.width = Math.round(p*100) + "%"; } })); set(ocrLi, "ok", "Écriture lue"); }
+          try{
+            const prog = p => { if(alive){ ocrLi.children[1].textContent = `Lecture de l'écriture… ${Math.round(p*100)} %`; $("#ocr-bar", r).style.width = Math.round(p*100) + "%"; } };
+            const res = await readForm(img, await getWorker(), prog); prog(1);
+            if(res.found < 6) throw new Error("repères");
+            data = cleanFiche(res); set(ocrLi, "ok", "Écriture lue");
+          }
           catch(e2){ set(ocrLi, "bad", "Lecture automatique indisponible, vous compléterez à la main"); }
           if(!alive) return;
           FICHE = {num, ...data};
-          send({type:"fiche_lue", fiche:num, champs:Object.keys(data).filter(k => data[k]).length});
+          send({type:"fiche_lue", fiche:num, champs:["nom","prenom","rue","cp","ville","etage","tel","bac","confNom","confTel","date"].filter(k => data[k]).length});
           timer = setTimeout(() => { location.hash = "fiche"; }, 700);
         }catch(e){
           set(qrLi, "bad", "La photo n'a pas pu être lue");
@@ -1061,30 +1209,48 @@ const V = {
     if(!FICHE) return "sans-tel";
     const F = FICHE, got = ["nom","prenom","rue","cp","ville"].filter(k => F[k]).length;
     const fld = (k, label, o={}) => field(k, label, o).replace(`value="${esc(val(k))}"`, `value="${esc(F[k] || "")}"`);
+    const J = new Set(F.jours || []), DAYS = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"], DAYL = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+    const cell = (m, i) => `<td><input type="checkbox" class="cb" name="j" value="${m}${i}" id="j-${m}${i}"${J.has(m + i) ? " checked" : ""} aria-label="${DAYL[i]} ${m === "m" ? "matin" : "après-midi"}"></td>`;
     return {t:"Vérifier la fiche", h:`${top(3,3,"sans-tel")}
       <h1 tabindex="-1">Vérifiez la fiche${F.prenom ? " de " + esc(F.prenom) : ""}</h1>
-      <p class="sub">${got ? "Lu sur la fiche n° " + esc(F.num) + ". Corrigez ce qui est mal lu." : "Fiche n° " + esc(F.num) + ". Recopiez les informations de la fiche."}</p>
+      <p class="sub">${got ? "Lu sur la fiche n° " + esc(F.num) + ". L'écriture à la main se lit mal : corrigez ce qui ne va pas." : "Fiche n° " + esc(F.num) + ". Recopiez les informations de la fiche."}</p>
       <form id="frm" novalidate>
+        <h2 class="sep">1 · Vous</h2>
         <div class="two">${fld("nom","Nom",{ac:"off"})}${fld("prenom","Prénom",{ac:"off"})}</div>
-        <h2 class="sep">Adresse</h2>
-        ${fld("rue","Numéro et rue",{ac:"off"})}
-        ${fld("comp","Complément",{req:false,ac:"off"})}
+        ${fld("rue","Adresse : numéro, rue, résidence",{ac:"off"})}
         <div class="cpv">${fld("cp","Code postal",{im:"numeric",max:"5",ac:"off"})}${fld("ville","Ville",{ac:"off"})}</div>
-        ${fld("etage","Étage",{req:false,ac:"off"})}
+        <div class="two">${fld("etage","Étage",{req:false,ac:"off"})}
+          <fieldset class="seg"><legend>Ascenseur</legend><label><input type="radio" name="asc" value="oui"${F.asc === "oui" ? " checked" : ""}> Oui</label><label><input type="radio" name="asc" value="non"${F.asc === "non" ? " checked" : ""}> Non</label></fieldset></div>
         ${fld("tel","Téléphone fixe",{req:false,type:"tel",ac:"off",hint:"Les SMS iront sur votre téléphone, en tant que référent."})}
+        <h2 class="sep">2 · Ses poubelles</h2>
+        <fieldset class="jours"><legend>Les jours cochés</legend>
+          <table><thead><tr><td></td>${DAYS.map((d, i) => `<th scope="col" abbr="${DAYL[i]}">${d}</th>`).join("")}</tr></thead>
+          <tbody><tr><th scope="row">Le matin</th>${DAYS.map((d, i) => cell("m", i)).join("")}</tr><tr><th scope="row">L'après-midi</th>${DAYS.map((d, i) => cell("a", i)).join("")}</tr></tbody></table>
+        </fieldset>
+        ${fld("bac","Où le voisin trouve-t-il le bac ?",{req:false,ac:"off",ph:"Cour, garage, devant la porte…"})}
+        <h2 class="sep">3 · Sa personne de confiance</h2>
+        <div class="two">${fld("confNom","Nom et prénom",{req:false,ac:"off"})}${fld("confTel","Téléphone",{req:false,type:"tel",ac:"off"})}</div>
+        ${fld("date","Date de la fiche",{req:false,ac:"off",ph:"jj/mm/aaaa"})}
+        <label class="accord"><input type="checkbox" id="i-accord"${F.accord ? " checked" : ""} aria-describedby="i-accord-e"> <span>La case « J'accepte que ces informations soient enregistrées » est cochée et la fiche est signée.</span></label>
+        <span class="err" id="i-accord-e"></span>
         <div class="card ref"><p><strong>Référent :</strong> ${esc(S.prenom)} ${esc(S.nom)} · ${esc(S.tel || val("tel"))}</p></div>
         <div class="actions"><button class="btn p wide" type="submit">Créer son compte</button></div>
       </form>`,
     after(r){
       $("#frm", r).addEventListener("submit", e => {
         e.preventDefault();
-        const filled = v => v.length > 0;
+        const filled = v => v.length > 0, telOk = v => !v || /^(\+33|0)\s?[1-9]([\s.-]?\d{2}){4}$/.test(v);
         if(!check([["nom", filled, "Indiquez son nom."], ["prenom", filled, "Indiquez son prénom."], ["rue", filled, "Indiquez son numéro et sa rue."],
           ["cp", v => /^\d{5}$/.test(v), "Le code postal a 5 chiffres."], ["ville", filled, "Indiquez sa ville."],
-          ["tel", v => !v || /^(\+33|0)\s?[1-9]([\s.-]?\d{2}){4}$/.test(v), "Numéro à 10 chiffres, ou laissez vide."]])) return;
-        const p = {fiche:F.num, role:"aide"}; for(const k of ["nom","prenom","rue","comp","cp","ville","etage","tel"]) p[k] = $("#i-"+k).value.trim();
+          ["tel", telOk, "Numéro à 10 chiffres, ou laissez vide."], ["confTel", telOk, "Numéro à 10 chiffres, ou laissez vide."]])) return;
+        const acc = $("#i-accord", r);
+        if(!acc.checked){ acc.setAttribute("aria-invalid", "true"); $("#i-accord-e", r).textContent = "Sans son accord signé, on ne peut pas créer son compte."; acc.focus(); return; }
+        acc.removeAttribute("aria-invalid"); $("#i-accord-e", r).textContent = "";
+        const p = {fiche:F.num, role:"aide"}; for(const k of ["nom","prenom","rue","cp","ville","etage","tel","bac","confNom","confTel","date"]) p[k] = $("#i-"+k).value.trim();
+        p.asc = (r.querySelector("input[name=asc]:checked") || {}).value || "";
+        p.jours = [...r.querySelectorAll("input[name=j]:checked")].map(i => i.value);
         S.h.proteges = [...(S.h.proteges || []).filter(x => x.fiche !== F.num), p]; save();
-        send({type:"inscription", porte:"sans-telephone", role:"aide", fiche:F.num, cp:p.cp, ville:p.ville, referent:S.email});
+        send({type:"inscription", porte:"sans-telephone", role:"aide", fiche:F.num, cp:p.cp, ville:p.ville, jours:p.jours, referent:S.email});
         LAST = p; FICHE = null; location.hash = "inscrit";
       });
     }};
